@@ -446,6 +446,19 @@ async function loadChristyShipments() {
           <div style="margin-top:8px;opacity:.75;">${done.map(({ s, i }) => christyShipHtml(s, i, false)).join('')}</div></details>` : '');
   } catch (e) { el.textContent = 'Could not load Christy shipments.'; }
 }
+// Manual tracking (Elie 2026-11-27): carrier is detected from the number (UPS 1Z…, FedEx, DHL);
+// leave the box empty to clear it.
+async function christyTracking(date, current, btn) {
+  const v = prompt(`Tracking number for ship list ${fmtD(date)}:\n(UPS, FedEx and DHL are detected automatically. Leave empty to clear.)`, current || '');
+  if (v === null) return;
+  btn.disabled = true;
+  try {
+    const r = await fetch(API + '/api/christy/tracking/' + date, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tracking: v.trim() }) }).then(r => r.json());
+    if (!r.success) throw new Error(r.error || 'failed');
+    await loadChristyShipments();
+    fetch(API + '/api/christy/by-sku').then(r => r.json()).then(d => { christyBySku = d.skus || {}; if (typeof renderTable === 'function') renderTable(); }).catch(() => {});
+  } catch (e) { alert('Could not save tracking: ' + e.message); btn.disabled = false; }
+}
 async function christyReceived(date, undo, btn) {
   if (!undo && !confirm(`Mark Christy ship list ${fmtD(date)} as received? It moves to the archive.`)) return;
   btn.disabled = true;
@@ -462,6 +475,7 @@ function christyShipHtml(s, i, isOpen) {
         <summary style="cursor:pointer;color:var(--text);font-size:13px;">
           <b>Ship list ${fmtD(s.ship_date)}</b> · ${s.lines.length} SKUs · ${Number(s.units).toLocaleString()} units · ${money(s.goods_total)}
           · ${trackLink(s)}${s.tracking ? ` · est. arrival ${fmtD(s.est_arrival)}` : ''}
+          <button class="btn btn-outline" style="margin-left:4px;padding:2px 8px;font-size:11px;" title="Type or paste a tracking number" onclick="event.preventDefault();event.stopPropagation();christyTracking('${s.ship_date}','${s.tracking || ''}',this)">${s.tracking ? '&#9998; Edit tracking' : '+ Add tracking'}</button>
           ${s.total_due ? ` · <span title="Christy's running balance on this ship list">balance ${money(s.total_due)}</span>` : ''}
           ${s.file_path ? ` · <a href="${API}/api/christy/file/${s.ship_date}" style="color:var(--accent);">xlsx</a>` : ''}
           <button class="btn btn-blue" style="margin-left:8px;padding:3px 10px;font-size:11px;" onclick="event.preventDefault();event.stopPropagation();printCheckIn(${i})">&#128424; Print check-in sheet</button>
