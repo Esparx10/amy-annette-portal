@@ -436,8 +436,10 @@ async function loadChristyShipments() {
     if (cnt) cnt.textContent = ships.length ? `(${ships.length})` : '';
     if (!ships.length) { el.textContent = 'No ship lists yet.'; return; }
     window.__christyShips = ships;
-    const open = ships.map((s, i) => ({ s, i })).filter(x => !x.s.received_on);
-    const done = ships.map((s, i) => ({ s, i })).filter(x => x.s.received_on);
+    // Oldest ship list first (Elie 2026-11-27)
+    const byDate = (a, b) => String(a.s.ship_date || '').localeCompare(String(b.s.ship_date || ''));
+    const open = ships.map((s, i) => ({ s, i })).filter(x => !x.s.received_on).sort(byDate);
+    const done = ships.map((s, i) => ({ s, i })).filter(x => x.s.received_on).sort(byDate);
     if (cnt) cnt.textContent = open.length ? `(${open.length})` : '';
     el.innerHTML = (open.length ? open.map(({ s, i }, k) => christyShipHtml(s, i, k === 0)).join('') : '<div style="margin-bottom:8px;">All ship lists received.</div>')
       + (done.length ? `<details style="margin-top:6px;"><summary style="cursor:pointer;font-size:12px;color:var(--text-light);">Received / archived (${done.length})</summary>
