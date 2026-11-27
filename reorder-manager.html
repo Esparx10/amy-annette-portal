@@ -474,7 +474,9 @@ function christyShipHtml(s, i, isOpen) {
       <details ${isOpen ? 'open' : ''} style="border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:var(--card);">
         <summary style="cursor:pointer;color:var(--text);font-size:13px;">
           <b>Ship list ${fmtD(s.ship_date)}</b> · ${s.lines.length} SKUs · ${Number(s.units).toLocaleString()} units · ${money(s.goods_total)}
-          · ${trackLink(s)}${s.tracking ? ` · est. arrival ${fmtD(s.est_arrival)}` : ''}
+          · ${trackLink(s)}${s.tracking ? (s.carrier_eta
+              ? ` · <b title="${escHtml(s.carrier_status || '')} (checked ${s.carrier_checked_at ? new Date(s.carrier_checked_at).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) + ' ET' : ''})">${escHtml(s.carrier || 'Carrier')} delivery ${fmtD(s.carrier_eta)}</b>`
+              : ` · <span style="color:var(--text-light)" title="Rule of thumb: 7 days after tracking was added. Not checked with the carrier - click the tracking link for the real date.">rough est. ${fmtD(s.est_arrival)} (not checked)</span>`) : ''}
           <button class="btn btn-outline" style="margin-left:4px;padding:2px 8px;font-size:11px;" title="Type or paste a tracking number" onclick="event.preventDefault();event.stopPropagation();christyTracking('${s.ship_date}','${s.tracking || ''}',this)">${s.tracking ? '&#9998; Edit tracking' : '+ Add tracking'}</button>
           ${s.total_due ? ` · <span title="Christy's running balance on this ship list">balance ${money(s.total_due)}</span>` : ''}
           ${s.file_path ? ` · <a href="${API}/api/christy/file/${s.ship_date}" style="color:var(--accent);">xlsx</a>` : ''}
