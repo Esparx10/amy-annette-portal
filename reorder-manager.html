@@ -659,6 +659,10 @@ async function loadOrders() {
     fetch(API + '/api/christy/by-sku').then(r => r.json()).then(d => { christyBySku = d.skus || {}; }).catch(() => {}),
   ]);
   allOrdersUnfiltered = (allData.orders || []).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+  // Elie 2026-12-07: a SKU that was denied but later accepted (Ordered/Received
+  // after the denial) drops its Denied row/badge. The denial stays in 📜 history.
+  _acceptedRows = allOrdersUnfiltered.filter(o => o.status === 'Ordered' || o.status === 'Received');
+  allOrdersUnfiltered = allOrdersUnfiltered.filter(o => !(o.status === 'Denied' && acceptedSince(o.sku, o.denied_at || o.created_at)));
   // Apply filter for display
   if (currentFilter !== 'all') {
     allOrders = allOrdersUnfiltered.filter(o => o.status === currentFilter.charAt(0).toUpperCase() + currentFilter.slice(1));
@@ -667,6 +671,14 @@ async function loadOrders() {
   }
   renderTable();
   loadStats();
+}
+
+// True when this SKU has an Ordered/Received row accepted after `since`.
+const _ts = t => String(t || '').replace('T', ' ').slice(0, 19);
+let _acceptedRows = [];
+function acceptedSince(sku, since) {
+  const k = String(sku || '').toUpperCase(), s = _ts(since);
+  return _acceptedRows.some(o => String(o.sku || '').toUpperCase() === k && _ts(o.ordered_at || o.created_at) > s);
 }
 
 function applySearch() {
@@ -1091,7 +1103,8 @@ async function addToList() {
   try {
     const r = await fetch(API + '/api/reorder-list/denied-check?sku=' + encodeURIComponent(sku))
       .then(r => r.json());
-    if (r.count && r.count > 0) {
+    // Skip the warning when the SKU was accepted (Ordered/Received) after its last denial.
+    if (r.count && r.count > 0 && !acceptedSince(sku, r.denials[0].timestamp)) {
       const latest = r.denials[0];
       const dateOnly = (latest.timestamp || '').split(' ')[0] || (latest.timestamp || '').split('T')[0] || 'unknown';
       const otherCount = r.count - 1;
