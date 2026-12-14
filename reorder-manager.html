@@ -228,7 +228,7 @@ th.sort-desc::after { content: '\25BC'; opacity: 1; color: var(--accent); }
   <!-- Spreadsheet Drop Zone -->
   <div class="drop-zone" id="dropZone" onclick="document.getElementById('dropFile').click()">
     <div class="drop-icon">&#128203;</div>
-    <div class="drop-text">Drop a spreadsheet here to update quantities<br><strong>Click to browse</strong> — expects columns: SKU, Qty (and optionally Cost, Notes)</div>
+    <div class="drop-text">Drop a spreadsheet here to update quantities<br><strong>Click to browse</strong> — expects columns: SKU, Qty (and optionally Cost, Notes) — or drop an edited Export to apply its approvals and denials</div>
     <input type="file" id="dropFile" accept=".csv,.xlsx,.xls" style="display:none" onchange="handleDropFile(this.files[0])">
     <div class="drop-result" id="dropResult"></div>
   </div>
@@ -1677,13 +1677,26 @@ async function handleDropFile(file) {
 
     if (!rows.length) { showDropResult('error', 'Spreadsheet is empty'); return; }
 
-    // Find column mappings (flexible matching)
+    // Find column mappings (flexible matching). Exact names win over partial
+    // matches, and columns that only look alike (Suggested Qty, Original Cost,
+    // Total Cost, List Price, 30d Units...) are never used as Qty or Cost.
     const headers = Object.keys(rows[0]);
-    const findCol = (...names) => headers.find(h => names.some(n => h.toLowerCase().replace(/[^a-z]/g,'').includes(n)));
-    const skuCol = findCol('sku', 'itemid', 'item', 'entryname');  // 'entryname' = Sortly exports
-    const qtyCol = findCol('qty', 'quantity', 'productionqty', 'prodqty', 'units', 'amount');
-    const costCol = findCol('cost', 'newcost', 'price', 'unitcost');
-    const notesCol = findCol('notes', 'note', 'comment');
+    const norm = h => h.toLowerCase().replace(/[^a-z]/g,'');
+    const findExact = (...names) => headers.find(h => names.includes(norm(h)));
+    const findCol = (names, avoid = []) => headers.find(h => names.some(n => norm(h).includes(n)) && !avoid.some(a => norm(h).includes(a)));
+    const AVOID_QTY  = ['suggested', 'times', 'total', 'days', 'units', 'sent', 'stock', 'inbound', 'approved'];
+    const AVOID_COST = ['original', 'total', 'list', 'revenue'];
+    const skuCol = findExact('sku') || findCol(['sku', 'itemid', 'item', 'entryname']);  // 'entryname' = Sortly exports
+    const qtyCol = findExact('productionqty', 'prodqty', 'qty', 'quantity') || findCol(['qty', 'quantity', 'units', 'amount'], AVOID_QTY);
+    const costCol = findExact('newcost', 'cost', 'unitcost') || findCol(['cost', 'price'], AVOID_COST);
+    const notesCol = findExact('notes', 'note') || findCol(['notes', 'note', 'comment']);
+
+    // Reorder Manager export (the sheet the ⬇ Export button makes) → apply the
+    // approvals and denials marked in it, plus qty / cost / notes edits.
+    const approveCol = findExact('approvaldate');
+    const deniedCol  = findExact('deniedat');
+    const reasonCol  = findExact('deniedreason');
+    if (skuCol && (approveCol || deniedCol)) { await applyExportSheet(rows, { skuCol, qtyCol, costCol, notesCol, approveCol, deniedCol, reasonCol }); return; }
 
     if (!skuCol) { showDropResult('error', 'No SKU column found. Expected a column named SKU, Item ID, Entry Name, etc.'); return; }
     if (!qtyCol && !costCol) { showDropResult('error', 'No Qty or Cost column found. Expected Qty, Quantity, Cost, Price, etc.'); return; }
@@ -1745,6 +1758,81 @@ async function handleDropFile(file) {
   } catch (e) {
     showDropResult('error', 'Error reading file: ' + e.message);
   }
+}
+
+// Applies an edited Reorder Manager export. Each sheet row is matched to the
+// SKU's OPEN row on the list (Suggested / Requested / Inquiry) — never to old
+// Ordered rows. Only cells that differ from the list are sent; a Production
+// Qty of 0 in the sheet is treated as "not filled in" and left alone.
+async function applyExportSheet(rows, c) {
+  const res = await fetch(API + '/api/reorder-list').then(r => r.json());
+  const list = res.orders || [];
+  const OPEN = ['Suggested', 'Requested', 'Inquiry'];
+  const filled = v => v !== '' && v !== null && v !== undefined;
+  const plan = [], skipped = [];
+  for (const row of rows) {
+    const sku = String(row[c.skuCol] || '').trim().toUpperCase();
+    if (!sku) continue;
+    // Rows the sheet already shows as Ordered / Received / Denied are history.
+    const sheetStatus = String(row['Status'] || '').trim();
+    if (sheetStatus && !OPEN.includes(sheetStatus)) continue;
+    const approve = c.approveCol && filled(row[c.approveCol]);
+    const deny = !approve && ((c.deniedCol && filled(row[c.deniedCol])) || (c.reasonCol && filled(row[c.reasonCol])));
+    // A SKU can have both an auto Suggested row and a Requested row: take the
+    // one whose status the sheet shows, else Requested/Inquiry before Suggested.
+    const opens = list.filter(o => String(o.sku).toUpperCase() === sku && OPEN.includes(o.status));
+    const open = opens.find(o => o.status === sheetStatus) || opens.find(o => o.status !== 'Suggested')
+      || ((!sheetStatus || sheetStatus === 'Suggested') ? opens[0] : null);
+    const edits = {};
+    if (open) {
+      const q = c.qtyCol ? parseInt(row[c.qtyCol]) || 0 : 0;
+      if (q > 0 && q !== (+open.production_qty || 0)) edits.production_qty = q;
+      if (c.costCol && filled(row[c.costCol])) {
+        const cost = parseFloat(String(row[c.costCol]).replace(/[$,]/g, '')) || 0;
+        if (cost > 0 && cost !== (+open.new_cost || 0)) edits.new_cost = cost;
+      }
+      if (c.notesCol && !deny) {
+        const n = String(row[c.notesCol] || '').trim();
+        if (n !== String(open.notes || '').trim() && !(open.status === 'Suggested' && !n)) edits.notes = n;
+      }
+    }
+    if (!approve && !deny && !Object.keys(edits).length) continue;
+    if (!open) {
+      // Already handled on the page (e.g. approved earlier today) — nothing to do.
+      const done = list.find(o => String(o.sku).toUpperCase() === sku && (approve ? o.status === 'Ordered' : o.status === 'Denied'));
+      if (!done) skipped.push(sku);
+      continue;
+    }
+    plan.push({ sku, o: open, approve, deny, reason: c.reasonCol ? String(row[c.reasonCol] || '').trim() : '', edits });
+  }
+  const nA = plan.filter(p => p.approve).length, nD = plan.filter(p => p.deny).length;
+  const nE = plan.filter(p => Object.keys(p.edits).length).length;
+  if (!plan.length) { showDropResult(skipped.length ? 'warning' : 'success', skipped.length ? `Nothing to apply — not open on the list: ${skipped.join(', ')}` : 'Nothing to apply — the list already matches this sheet.'); return; }
+  const zeroQty = plan.filter(p => p.approve && !(p.edits.production_qty || +p.o.production_qty)).map(p => p.sku);
+  let ask = `Apply this sheet?\n\n✓ Approve (mark Ordered): ${nA}\n✕ Deny: ${nD}\n✎ Qty / cost / notes changes: ${nE}`;
+  if (skipped.length) ask += `\n\nNot open on the list (skipped): ${skipped.join(', ')}`;
+  if (zeroQty.length) ask += `\n\n⚠ Approving with Production Qty 0: ${zeroQty.join(', ')}`;
+  if (!confirm(ask)) { showDropResult('warning', 'Cancelled — nothing changed.'); return; }
+  showDropResult('warning', `Applying ${plan.length} rows...`);
+  const post = (url, body, method = 'POST') => fetch(API + url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(r => r.ok);
+  const failed = [];
+  for (const p of plan) {
+    let ok = true, id = p.o.id;
+    if (Object.keys(p.edits).length && !p.deny) ok = await post('/api/reorder-list/' + id, p.edits, 'PUT') && ok;
+    if (p.approve) {
+      if (p.o.status === 'Suggested') ok = await post('/api/reorder-list/' + id + '/approve', { qty: p.edits.production_qty || +p.o.suggested_qty || 0 }) && ok;
+      ok = await post('/api/reorder-list/' + id + '/mark-ordered', {}) && ok;
+    } else if (p.deny) {
+      ok = await post('/api/reorder-list/' + id + '/deny', { reason: p.reason }) && ok;
+    }
+    if (!ok) failed.push(p.sku);
+  }
+  let msg = `✓ Approved ${nA}, denied ${nD}, updated ${nE}`;
+  if (skipped.length) msg += ` — skipped (not open): ${skipped.join(', ')}`;
+  if (failed.length) msg += ` — FAILED: ${failed.join(', ')}`;
+  showDropResult(failed.length || skipped.length ? 'warning' : 'success', msg);
+  loadOrders();
+  document.getElementById('dropFile').value = '';
 }
 
 function showDropResult(type, msg) {
