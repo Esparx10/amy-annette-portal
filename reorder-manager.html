@@ -160,6 +160,7 @@ tr:hover td { background: #faf6f1; }
 .badge-ordered { background: #fff3e6; color: #C4833A; }
 .badge-received { background: #e6f2e8; color: #5a7e5e; }
 .badge-denied { background: #fbe7e7; color: #a83a3a; }
+.badge-expired { background: #eeebe8; color: #8a8079; }
 .badge-inquiry { background: #fdf1d6; color: #9a6b1f; }
 .badge-suggested { background: #efe7f7; color: #6b4a9a; }
 .note-text { font-size: 12px; max-width: 240px; white-space: normal; line-height: 1.3; color: var(--text); }
@@ -262,6 +263,7 @@ th.sort-desc::after { content: '\25BC'; opacity: 1; color: var(--accent); }
     <button class="filter-tab" onclick="setFilter('Inquiry',this)" title="Requested items that carry a note — a question to answer before ordering">Inquiry <span class="count" id="filterInquiry"></span></button>
     <button class="filter-tab" onclick="setFilter('Received',this)">Received <span class="count" id="filterReceived"></span></button>
     <button class="filter-tab" onclick="setFilter('Denied',this)" title="Archived denied requests" style="color:#a83a3a;">Denied <span class="count" id="filterDenied"></span></button>
+    <button class="filter-tab" onclick="setFilter('Expired',this)" title="On Order more than 60 days with no delivered Christy shipment. Still blocks a new suggestion; turns Received if a ship list delivers it, or press Recv." style="color:#8a8079;">Expired <span class="count" id="filterExpired"></span></button>
     <input type="text" id="orderSearch" placeholder="Search SKU (incl. history)..." oninput="applySearch(); onSearchChange();" style="margin-left:auto;padding:6px 12px;border:1px solid #E2D4C8;border-radius:8px;font-size:13px;width:240px;font-family:var(--font-body);">
   </div>
 
@@ -645,6 +647,8 @@ async function loadStats() {
   const deniedCount = (allOrdersUnfiltered || []).filter(o => o.status === 'Denied').length;
   const deniedTab = document.getElementById('filterDenied');
   if (deniedTab) deniedTab.textContent = deniedCount ? `(${deniedCount})` : '';
+  const expTab = document.getElementById('filterExpired');
+  if (expTab) expTab.textContent = data.expired ? `(${data.expired})` : '';
 }
 
 async function loadPriceCount() {
@@ -785,6 +789,7 @@ function renderTable() {
     const isOrdered   = o.status === 'Ordered';
     const isReceived  = o.status === 'Received';
     const isDenied    = o.status === 'Denied';
+    const isExpired   = o.status === 'Expired';
     const isInquiry   = o.status === 'Inquiry';   // Requested + a note: needs an answer before ordering
     const isSuggested = o.status === 'Suggested'; // auto: scripts/reorder-suggest.js (Sortly + sales trend)
     const isOpen      = isRequested || isInquiry;
@@ -795,6 +800,7 @@ function renderTable() {
                      : isOrdered   ? 'badge-ordered'
                      : isReceived  ? 'badge-received'
                      : isDenied    ? 'badge-denied'
+                     : isExpired   ? 'badge-expired'
                      : '';
 
     // Denied rows: show denial date in the "Date Ordered" column slot, with
@@ -814,7 +820,7 @@ function renderTable() {
     let actions = '';
     if (isSuggested) actions = `<button class="btn btn-green" onclick="approveItem(${o.id}, '${o.sku.replace(/'/g, "\\'")}', ${+o.suggested_qty || 0})" title="Approve: move to Requested">Approve</button> <button class="btn" style="background:#a83a3a;color:#fff;" onclick="denyItem(${o.id}, '${o.sku.replace(/'/g, "\\'")}')" title="Not now (stays quiet 30 days unless sales double)">Deny</button> ${histBtn}`;
     else if (isOpen) actions = `<button class="btn btn-orange" onclick="markOrdered(${o.id})" title="Mark Ordered (Approve)">Order</button> <button class="btn" style="background:#a83a3a;color:#fff;" onclick="denyItem(${o.id}, '${o.sku.replace(/'/g, "\\'")}')" title="Deny request">Deny</button> <button class="btn btn-red" onclick="deleteItem(${o.id})" title="Remove">&times;</button> ${histBtn}`;
-    else if (isOrdered) actions = `<button class="btn btn-green" onclick="markReceived(${o.id})" title="Mark Received">Recv</button> <button class="btn btn-red" onclick="deleteItem(${o.id})" title="Remove">&times;</button> ${histBtn}`;
+    else if (isOrdered || (isExpired && o.ordered_at)) actions = `<button class="btn btn-green" onclick="markReceived(${o.id})" title="Mark Received">Recv</button> <button class="btn btn-red" onclick="deleteItem(${o.id})" title="Remove">&times;</button> ${histBtn}`;
     else if (isDenied) actions = `<button class="btn btn-red" onclick="deleteItem(${o.id})" title="Remove from archive">&times;</button> ${histBtn}`;
     else actions = histBtn;
 
