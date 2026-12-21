@@ -1787,8 +1787,10 @@ async function applyExportSheet(rows, c) {
     // A SKU can have both an auto Suggested row and a Requested row: take the
     // one whose status the sheet shows, else Requested/Inquiry before Suggested.
     const opens = list.filter(o => String(o.sku).toUpperCase() === sku && OPEN.includes(o.status));
-    const open = opens.find(o => o.status === sheetStatus) || opens.find(o => o.status !== 'Suggested')
+    let open = opens.find(o => o.status === sheetStatus) || opens.find(o => o.status !== 'Suggested')
       || ((!sheetStatus || sheetStatus === 'Suggested') ? opens[0] : null);
+    // The sheet wins: a row already marked On Order that the sheet denies gets denied (Elie 2026-12-21).
+    if (!open && deny) open = list.find(o => String(o.sku).toUpperCase() === sku && o.status === 'Ordered') || null;
     const edits = {};
     if (open) {
       const q = c.qtyCol ? parseInt(row[c.qtyCol]) || 0 : 0;
