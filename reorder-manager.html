@@ -257,7 +257,7 @@ th.sort-desc::after { content: '\25BC'; opacity: 1; color: var(--accent); }
   <!-- Filter Tabs -->
   <div class="filter-tabs" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
     <button class="filter-tab active" onclick="setFilter('all',this)">All</button>
-    <button class="filter-tab" onclick="setFilter('Suggested',this)" title="Auto suggestions from Sortly stock + sales trends (30-day lead time, 90 days of cover). Approve moves it to Requested." style="color:#6b4a9a;">Suggested <span class="count" id="filterSuggested"></span></button>
+    <button class="filter-tab" onclick="setFilter('Suggested',this)" title="Auto suggestions from Sortly stock + sales trends (30-day lead time, 90 days of cover). Approve moves it straight to On Order." style="color:#6b4a9a;">Suggested <span class="count" id="filterSuggested"></span></button>
     <button class="filter-tab" onclick="setFilter('Requested',this)">Requested <span class="count" id="filterRequested"></span></button>
     <button class="filter-tab" onclick="setFilter('Ordered',this)">On Order <span class="count" id="filterOrdered"></span></button>
     <button class="filter-tab" onclick="setFilter('Inquiry',this)" title="Requested items that carry a note — a question to answer before ordering">Inquiry <span class="count" id="filterInquiry"></span></button>
@@ -818,7 +818,7 @@ function renderTable() {
 
     const histBtn = `<button class="btn" style="background:#888;color:#fff;font-size:10px;padding:2px 6px;" onclick="showHistory('${o.sku.replace(/'/g, "\\'")}', ${JSON.stringify(o.item_name || '')})" title="View order history for this SKU">📜</button>`;
     let actions = '';
-    if (isSuggested) actions = `<button class="btn btn-green" onclick="approveItem(${o.id}, '${o.sku.replace(/'/g, "\\'")}', ${+o.suggested_qty || 0})" title="Approve: move to Requested">Approve</button> <button class="btn" style="background:#a83a3a;color:#fff;" onclick="denyItem(${o.id}, '${o.sku.replace(/'/g, "\\'")}')" title="Not now (stays quiet 30 days unless sales double)">Deny</button> ${histBtn}`;
+    if (isSuggested) actions = `<button class="btn btn-green" onclick="approveItem(${o.id}, '${o.sku.replace(/'/g, "\\'")}', ${+o.suggested_qty || 0})" title="Approve: move straight to On Order">Approve</button> <button class="btn" style="background:#a83a3a;color:#fff;" onclick="denyItem(${o.id}, '${o.sku.replace(/'/g, "\\'")}')" title="Not now (stays quiet 30 days unless sales double)">Deny</button> ${histBtn}`;
     else if (isOpen) actions = `<button class="btn btn-orange" onclick="markOrdered(${o.id})" title="Mark Ordered (Approve)">Order</button> <button class="btn" style="background:#a83a3a;color:#fff;" onclick="denyItem(${o.id}, '${o.sku.replace(/'/g, "\\'")}')" title="Deny request">Deny</button> <button class="btn btn-red" onclick="deleteItem(${o.id})" title="Remove">&times;</button> ${histBtn}`;
     else if (isOrdered || (isExpired && o.ordered_at)) actions = `<button class="btn btn-green" onclick="markReceived(${o.id})" title="Mark Received">Recv</button> <button class="btn btn-red" onclick="deleteItem(${o.id})" title="Remove">&times;</button> ${histBtn}`;
     else if (isDenied) actions = `<button class="btn btn-red" onclick="deleteItem(${o.id})" title="Remove from archive">&times;</button> ${histBtn}`;
@@ -1197,7 +1197,7 @@ async function deleteItem(id) {
 }
 
 async function approveItem(id, sku, qty) {
-  const v = prompt(`Approve reorder for ${sku}?
+  const v = prompt(`Approve reorder for ${sku}? It goes straight to On Order.
 
 Quantity (suggested ${qty}):`, qty);
   if (v === null) return;
