@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"><script>window.OFFLINE=true</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Yellow House · Finance</title><style>*{box-sizing:border-box}
+body{margin:0;font:14px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#1b2b40;background:#f6f7f9;--ink:#162b41;--muted:#647387;--line:#e4e8ed;--blue:#3467ad;--yellow:#f4bd42;--green:#11745c}
+
+aside{position:fixed;inset:0 auto 0 0;background:#13283d;width:226px;color:white;padding:26px 15px 16px;display:flex;flex-direction:column;overflow:auto;z-index:5}
+
+main{margin-left:226px}
+header,.row,.brand,.nav,.legend,.actions,.tag,.pill,.metric,.line,.mark,.dotrow{display:flex;align-items:center;gap:10px}
+
+header{background:white;height:66px;padding:0 3.4%;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
+
+#body{max-width:1510px;margin:auto;padding:29px 3.4% 64px}
+
+.brand{padding:0 7px 16px;gap:11px;font-size:16px;letter-spacing:-.4px;font-weight:650;line-height:1.24}
+
+.brand svg{width:35px;height:39px;flex-shrink:0}
+.brand small{display:block;color:#b6c5d5;font-size:11px;letter-spacing:.6px;font-weight:400;margin-top:4px}
+
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%}
+button,a{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:white;border:1px solid #dce2e8;min-height:37px;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:550;line-height:1.3}
+
+button:hover{background:#f1f5fa}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #e6ad33}
+svg{display:block;flex-shrink:0}
+
+.nav{width:100%;justify-content:flex-start;text-align:left;padding:11px 13px;margin-bottom:3px;background:none;border:0;color:#c5d1dd;font-size:14px;font-weight:450;gap:13px}
+
+.nav:hover{background:#ffffff12}
+.nav.active{color:#ffda75;background:#ffffff15;font-weight:600}
+
+.kicker{font-size:10px;letter-spacing:1.6px;font-weight:650;color:#92a9c0;margin:22px 12px 10px;text-transform:uppercase}
+
+.spacer{flex:1}
+aside footer{font-size:12px;border-top:1px solid #ffffff20;color:#bed0e3;padding:18px 11px 2px;margin-top:18px;line-height:1.7}
+
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;letter-spacing:-1px;font-weight:660;line-height:1.25;color:var(--ink)}
+h2{font-size:17px;letter-spacing:-.4px}
+h3{font-size:14px}
+p{color:var(--muted);margin-top:5px;line-height:1.6}
+small,.small,.legend{font-size:12px;color:var(--muted)}
+a,.link{color:#265d99;font-weight:550;text-decoration:none}
+.link{min-height:24px;border:none;background:none;padding:3px 0;text-align:left}
+.link:hover,a:hover{text-decoration:underline;background:none}
+
+.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.primary:hover{background:#25435f}
+.yellow{background:#ffd161;border-color:#f6c551;color:#162b41}
+.yellow:hover{background:#ffda80}
+.bare{border:none;padding:5px;background:none}
+
+.row,.actions{flex-wrap:wrap}
+.row{justify-content:space-between}
+.actions{gap:8px}
+.top{margin-bottom:24px}
+.grid{display:grid;gap:18px;margin-bottom:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats{grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:15px}
+.charts{grid-template-columns:minmax(0,1.5fr) minmax(335px,1fr)}
+
+.card{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 3px #14243d03;padding:21px;min-width:0;overflow:hidden}
+.stack{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.card>.row:first-child{margin-bottom:14px}
+
+.stat{padding:18px 19px}
+.metric{font-size:13px;color:#536377;font-weight:500;justify-content:space-between}
+.mark{width:32px;height:32px;justify-content:center;border-radius:10px;background:#ecf2fb;color:#3766a8}
+.gold{background:#fff5db;color:#986608}
+.mint{background:#e3f5ef;color:var(--green)}
+.lilac{background:#f0edfc;color:#7964ac}
+.num{font-size:clamp(23px,2.1vw,34px);font-weight:650;letter-spacing:-1px;margin:8px 0 3px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.pos{color:var(--green)}
+.neg{color:#af4b32}
+
+.tag,.pill{display:inline-flex;gap:6px;font-size:12px;border-radius:7px;padding:4px 9px;color:#52647b;background:#f0f3f7;white-space:nowrap;font-weight:500}
+.pill{border-radius:30px;background:#fff5d9;color:#825800}
+.ok{color:#126a50;background:#e5f5ed}
+.warn{color:#9e452b;background:#fdf0e8}
+.dot{width:9px;height:9px;display:inline-block;border-radius:3px;background:#efb53f;flex-shrink:0}
+.dotrow{margin:10px 0;gap:8px;font-size:13px}
+.legend{gap:16px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.plot{width:100%;height:auto;margin:15px 0 0}
+.donut{width:44%;max-width:196px;margin:auto}
+.split{display:flex;align-items:center;gap:6%;min-height:225px}
+.grow{flex:1;min-width:0}
+.wrap{overflow:auto}
+.wrap table{min-width:540px}
+
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--muted);font-size:12px;background:#f7f9fb;white-space:nowrap}
+td,th{padding:12px;border-bottom:1px solid #ebedf1;vertical-align:middle}
+td{max-width:330px;overflow-wrap:anywhere}
+tr:last-child td{border:0}
+.right{text-align:right}
+.line{padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.line:last-child{border:0;padding-bottom:2px}
+.line b{overflow-wrap:anywhere}
+.info{padding:13px 16px;color:#445874;background:#edf3fa;border-radius:9px;font-size:13px;margin:12px 0}
+.notice{background:#fff6dc;color:#78541a}
+.empty{padding:28px 12px;text-align:center;color:var(--muted)}
+
+label{display:grid;gap:6px;font-size:13px;font-weight:550}
+input,textarea,select{background:white;padding:9px 10px;border:1px solid #d7dee6;border-radius:7px;width:100%;min-width:0;font-weight:400;font-size:14px}
+input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--blue)}
+label:has(input[type=checkbox]){display:flex;align-items:center;gap:9px;font-weight:450}
+textarea{resize:vertical;min-height:78px}
+.actions select,.actions input{width:auto}
+select{cursor:pointer}
+
+dialog{width:min(525px,94vw);border-radius:16px;border:0;color:var(--ink);padding:25px;max-height:90vh}
+dialog::backdrop{background:#10213570}
+dialog form,.form{display:grid;gap:15px}
+dialog h2{font-size:20px}
+.error{color:#b33923;font-size:13px;white-space:pre-wrap}
+
+#toast{position:fixed;bottom:24px;right:25px;background:#13283d;color:white;max-width:90%;padding:13px 19px;border-radius:9px;z-index:10;box-shadow:0 5px 20px #0002}
+#toast:empty,.mobile{display:none}
+.note{white-space:pre-line;overflow-wrap:anywhere}
+
+@media(min-width:1400px){.charts .split{min-height:270px}
+}
+
+@media(max-width:1160px){.charts{grid-template-columns:1fr 1fr}
+.split{flex-direction:column;gap:10px}
+.split .grow{width:100%}
+.donut{max-width:145px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.charts .plot{margin-top:42px}
+.chartcard .legend{margin-top:20px}
+}
+
+@media(max-width:970px){aside{display:none}
+aside.open{display:flex;box-shadow:0 0 0 100vw #13283d44}
+.mobile{display:inline-flex}
+main{margin:0}
+.brand{flex-wrap:wrap}
+header{height:56px}
+.charts{grid-template-columns:1fr}
+.split{flex-direction:row}
+.charts .plot{margin-top:12px}
+.donut{max-width:180px}
+}
+
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr);gap:13px;margin-bottom:14px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.top{margin-bottom:16px}
+.card{padding:16px}
+.stat{padding:12px}
+.mark,.wide{display:none}
+.num{font-size:23px}
+.metric{font-size:12px}
+.small,small{font-size:11px}
+.split{gap:14px}
+.donut{width:38%}
+.dotrow{font-size:12px}
+.card>.row:first-child{gap:8px}
+h1{font-size:25px}
+header{gap:6px}
+#body{padding-top:20px}
+.actions input{max-width:100%}
+.plot text{font-size:15px}
+}
+
+#tabs{display:none}
+.visit{display:inline-block;margin-top:4px}
+
+/* Phones: bottom tabs, tables as cards, larger touch targets */
+@media(max-width:640px){#tabs{display:flex;position:fixed;inset:auto 0 0;z-index:4;background:white;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#tabs button{flex:1;min-width:0;flex-direction:column;gap:3px;border:0;background:none;padding:7px 2px;min-height:52px;font-size:11px;color:var(--muted)}
+#tabs button.active{color:var(--blue);font-weight:650}
+#tabs svg{width:22px;height:22px}
+header .mobile{display:none}
+aside{width:min(290px,84vw)}
+#body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(76px + env(safe-area-inset-bottom));right:4%;left:4%}
+button{min-height:44px}
+.link{min-height:44px}
+input,textarea,select{font-size:16px;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex-shrink:0}
+label:has(input[type=checkbox]){min-height:44px}
+.top .actions,.top .actions select{width:100%}
+.top .actions>*{flex:1 1 auto}
+.wrap{overflow:visible}
+.wrap table{min-width:0}
+thead{display:none}
+table,tbody{display:block}
+tr{display:block;border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin-bottom:10px}
+td{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:none;padding:8px 0;text-align:right;border-bottom:1px solid #f0f2f5}
+td>div{min-width:0}
+td:last-child{border:0}
+td::before{content:attr(data-l);color:var(--muted);font-size:12px;text-align:left;flex-shrink:0}
+td.blank,td[data-l=""]::before{display:none}
+td[data-l=""]>div{width:100%;display:flex;gap:10px;justify-content:flex-end}
+td[data-l=""] .link{border:1px solid #dce2e8;border-radius:8px;padding:8px 16px;text-align:center;flex:1}
+td[data-l="Funder"],td[data-l="Next action"]{display:block;text-align:left}
+td[data-l="Funder"]::before{display:none}
+td[data-l="Funder"] b{font-size:16px}
+.visit{display:block;margin:10px 0 4px;padding:12px;border-radius:8px;background:var(--ink);color:white;text-align:center}
+dialog{width:100vw;max-width:100vw;max-height:92dvh;margin:auto 0 0;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+}
+
+@media print{#tabs{display:none!important}
+aside,header,button,.actions,#toast{display:none!important}
+main{margin:0}
+body{background:white}
+.card{break-inside:avoid;box-shadow:none}
+#body{padding:0}
+.stats{grid-template-columns:repeat(2,1fr)}
+.wrap{overflow:visible}
+.wrap table{min-width:0}
+td,th{padding:6px}
+}
+
+</style></head>
+<body><aside id="side"></aside><main><header id="bar"></header><div id="body"></div></main><nav id="tabs" aria-label="Main sections"></nav><dialog id="modal"></dialog><div id="toast" role="status"></div>
+<script>'use strict';
+const Finance=(()=>{
+ const check=(ok,message)=>{if(!ok)throw Error(message)};
+ const validMonth=m=>/^20\d\d-(0[1-9]|1[0-2])$/.test(m);
+ function shift(m,i){let [y,n]=m.split('-').map(Number);return new Date(Date.UTC(y,n-1+i,1)).toISOString().slice(0,7)}
+ function cents(s){
+   check(/^-?\d{1,9}(\.\d{1,2})?$/.test(String(s)), 'Use USD with at most two decimals and no currency symbols.');
+   return Math.round(Number(s)*100)
+ }
+ const moneyInt=n=>Number.isSafeInteger(n)&&Math.abs(n)<1e11;
+ const clean=(s,n=90)=>typeof s==='string'&&s.length>0&&s.length<=n&&!/[\x00-\x1f]/.test(s);
+ function rowsOK(rows){
+   check(Array.isArray(rows)&&rows.length<=30000,'Limit is 30,000 entries.');
+   const ids=new Set();
+   for(let r of rows){
+     check(clean(r.id,140)&&!ids.has(r.id),'Missing or duplicate transaction ID.');
+     ids.add(r.id);
+     check(/^20\d\d-\d\d-\d\d$/.test(r.date)&&Number.isFinite(Date.parse(r.date))&&new Date(r.date).toISOString().slice(0,10)===r.date,'Invalid date. Use YYYY-MM-DD.');
+     check(clean(r.name)&&clean(r.category,60)&&moneyInt(r.amount),'Check names, categories and amounts.');
+     check(['income','expense','transfer','card_payment'].includes(r.kind),'Invalid kind. Use income, expense, transfer or card_payment.');
+     check(['general','restricted','unassigned'].includes(r.fund),'Invalid fund. Use general, restricted or unassigned.')
+   }
+   return rows
+ }
+ function validate(s){
+   rowsOK(s.rows);
+   check(Array.isArray(s.budgets)&&s.budgets.length<=500&&new Set(s.budgets.map(b=>b.category)).size===s.budgets.length&&s.budgets.every(b=>clean(b.category,60)&&moneyInt(b.limit)&&b.limit>=0),'Check category budgets.');
+   check(s.cash===null||(validMonth(s.cash.month)&&['general','restricted','reserve'].every(k=>moneyInt(s.cash[k])&&s.cash[k]>=0)),'Invalid month-end cash settings.');
+   return s
+ }
+ function csv(text){
+   check(text.length<=4000000,'CSV exceeds 4 million characters.');
+   let cell='',row=[],lines=[],quoted=false;
+   text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')+'\n';
+   for(let i=0;i<text.length;i++){
+     let c=text[i];
+     if(c==='"'){
+       if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted
+     }else if(!quoted&&(c===','||c==='\n')){
+       row.push(cell.trim());cell='';
+       if(c==='\n'){if(row.some(Boolean))lines.push(row);row=[]}
+     }else cell+=c
+   }
+   const header=['id','date','name','category','kind','fund','amount'];
+   check(!quoted&&lines.length>1&&lines.shift().join(',').toLowerCase()===header.join(','),'Use the CSV template and include at least one row.');
+   return rowsOK(lines.map((line,i)=>{
+     check(line.length===7,'Check column count on line '+(i+2));
+     let [id,date,name,category,kind,fund,amount]=line;
+     return {id,date,name,category,kind,fund,amount:cents(amount)}
+   }))
+ }
+ const sum=(rows,key='amount')=>rows.reduce((t,r)=>t+r[key],0);
+ const monthly=(s,m)=>s.rows.filter(r=>r.date.slice(0,7)===m);
+ function stats(rows){
+   const income=sum(rows.filter(r=>r.kind==='income')),expense=0-sum(rows.filter(r=>r.kind==='expense'));
+   return {income,expense,net:income-expense}
+ }
+ function categories(s,m){
+   let map=new Map(s.budgets.map(b=>[b.category,{...b,actual:0}]));
+   for(let r of monthly(s,m))if(r.kind==='expense'){
+     if(!map.has(r.category))map.set(r.category,{category:r.category,actual:0,limit:null});
+     map.get(r.category).actual-=r.amount
+   }
+   return [...map.values()].sort((a,b)=>b.actual-a.actual)
+ }
+ function alerts(s,m){
+   let a=[],seen=new Set();
+   for(let b of categories(s,m)){
+     if(b.limit!==null&&b.actual>b.limit)a.push({type:'Over budget',name:b.category,amount:b.actual-b.limit,page:'Budget'});
+     if(b.limit===null&&b.actual>0)a.push({type:'No budget set',name:b.category,amount:b.actual,page:'Budget'})
+   }
+   let rows=monthly(s,m).filter(r=>['expense','income'].includes(r.kind));
+   for(let r of rows){
+     let key=JSON.stringify([r.date,r.name.toLowerCase(),r.kind,r.amount]);
+     if(seen.has(key))a.push({type:'Possible duplicate',name:r.name,amount:Math.abs(r.amount),page:'Transactions'});
+     seen.add(key)
+   }
+   let unmapped=rows.filter(r=>r.fund==='unassigned');
+   if(unmapped.length)a.push({type:'Review fund',name:unmapped.length+' unassigned entries',amount:sum(unmapped.map(r=>({amount:Math.abs(r.amount)}))),page:'Transactions'});
+   if(s.cash?.month===m&&s.cash.general<s.cash.reserve)a.push({type:'Below reserve',name:'Operating cash shortfall',amount:s.cash.reserve-s.cash.general,page:'Forecast'});
+   return a
+ }
+ function forecast(s,{months=12,incomeChange=0,expenseChange=0,extra=0,once=0,when=1}={}){
+   check(s.cash,'Enter a confirmed month-end balance first.');
+   let {month,general,reserve}=s.cash;
+   let history=[-2,-1,0].map(i=>monthly(s,shift(month,i)).filter(r=>['expense','income'].includes(r.kind)));
+   check(history.every(r=>r.length),'Add three consecutive months of activity ending on the balance date.');
+   check(history.flat().every(r=>r.fund!=='unassigned'),'Assign all operating entries in the last three months to a fund first.');
+   let base=stats(history.flat().filter(r=>r.fund==='general'));
+   let income=Math.round(base.income*(100+incomeChange)/300);
+   let expense=Math.round(base.expense*(100+expenseChange)/300)+extra;
+   let balance=general,points=[{month,balance:general,income:0,expense:0}];
+   for(let i=1;i<=months;i++){
+     let received=income+(i===when?once:0);
+     balance+=received-expense;
+     points.push({month:shift(month,i),balance,income:received,expense})
+   }
+   return {income,expense,points,breach:points.find(p=>p.balance<reserve),negative:points.find(p=>p.balance<0)}
+ }
+ function empty(){return {rows:[],budgets:[],cash:null}}
+ function sample(){
+   const categories=['Payroll','Housing','Food','Programs','Utilities','Administration'];
+   let s={rows:[],budgets:categories.map((category,i)=>({category,limit:[19000,10000,4400,3500,2000,2500][i]*100})),cash:{month:'2026-12',general:18500000,restricted:4200000,reserve:11500000},payments:[]};
+   for(let i=0;i<12;i++){
+     let m=shift('2026-01',i),add=(day,name,category,kind,amount,fund='general')=>s.rows.push({id:'S'+s.rows.length,date:m+'-'+String(day).padStart(2,'0'),name,category,kind,amount:amount*100,fund});
+     let rev=[33500,39000,30200,42800,38000,49300,36800,43200,35500,52400,44000,47500][i];
+     let spend=[29500,31000,34500,33100,35700,36900,35000,37000,38200,39000,38000,39200][i];
+     add(4,'Community foundation','Grants','income',9500,'restricted');
+     add(17,'Monthly supporters','Donations','income',rev-19500);
+     add(23,'Giving campaign','Donations','income',10000);
+     let costs=i===11?[18000,9500,4800,2700,2200,2000]:[Math.round(spend*.46),9000,3900,2600,1750,spend-Math.round(spend*.46)-17250];
+     costs.forEach((v,j)=>add([26,2,19,21,24,25][j],['Staff payroll','Residence rent','Neighborhood market','Youth workshops','Electric & gas','Office services'][j],categories[j],'expense',-v,j===1?'restricted':'general'));
+     add(27,'Credit card settlement','Card payment','card_payment',-2000);
+     add(28,'Savings transfer','Internal','transfer',-500);
+     for(let k=0;k<4;k++)s.payments.push({date:m+'-'+(10+k),amount:[2700,1850,3250,2200][k]*100})
+   }
+   return s
+ }
+ return {check,validMonth,shift,cents,rowsOK,validate,csv,sum,monthly,stats,categories,alerts,forecast,empty,sample}
+})();
+if(typeof module!=='undefined')module.exports=Finance;
+if(typeof window!=="undefined")window.financeCore=Finance;
+</script><script>'use strict';
+const Program=(()=>{
+const Finance=typeof module!=="undefined"?require("./core.js"):window.financeCore;
+const {check,cents,sum,validMonth}=Finance;
+const stages=['Research','Preparing','Submitted','Awarded','Declined','Watch'];
+const seeds=[
+ ['NY State meal program',18000,'Start now','After-school programs can apply any time of year. Use the eligibility tool or call 1-800-942-3858. Confirm kosher menu and attendance records. Estimate assumes 20 boys, five days per week.','https://www.health.ny.gov/prevention/nutrition/cacfp/apply.htm'],
+ ['Pinkerton Foundation',25000,'Start now','Letters of inquiry are accepted any time through the online portal. Ask for mentoring and homework support. Religious education is not funded.','https://www.thepinkertonfoundation.org/grant-guidelines'],
+ ['State lawmakers',10000,'Start now','Confirm districts and speak with Senate 22 and Assembly 45 about after-school programming.','https://www.nysenate.gov/find-my-senator'],
+ ['UJA-Federation of New York',20000,'Jan–Feb','New applicants start with a Letter of Intent on UJANet. Check which funding opportunities are open. An introduction from a partner agency may help.','https://www.ujafedny.org/stay-informed/apply-for-funding'],
+ ['NYC Council',10000,'Jan–Feb','New dates were not posted as of Dec 30, 2026. Last year applications opened January 5 and closed February 18. Check this page weekly in January.','https://council.nyc.gov/budget/'],
+ ['W.T. Grant Foundation',25000,'Jan–Feb','Next cycle opens January 2027. Awards are $25,000. Requires a yearly budget between $250,000 and $5 million and audited or certified financials.','https://wtgrantfoundation.org/funding/youth-service-improvement-grants'],
+ ['State Youth Safe Spaces',250000,'Watch','Not open now. The last round closed September 17, 2026 and excluded New York City. Watch for a new round that includes NYC. Ages 12–24.','https://omh.ny.gov/omhweb/rfp/2026/yssp3/youth_safe_spaces.pdf']
+];
+const questions=[
+ 'Average daily and annual attendance','Age range','Operating days and hours','Any overnight stays under age 18? How often?',
+ 'Schools represented and gaps in enrollment','Who is eligible to attend?','Meals served and frequency','Kosher kitchen and supervision',
+ 'Referral sources','Therapists, mentors and volunteers','Annual operating costs','Three largest costs','Building ownership or lease end',
+ 'Latest CPA review or audit','State charity filing status','Grant registrations and past awards','Current software','Staff contact for applications',
+ 'Use of an additional $10,000','One measurable program outcome','Other context'
+];
+const docs=['Legal and tax documents','State filings','Reviewed financial statements','Program budget','Attendance and meal counts','Menu and supervision','Leadership approval'];
+const dateOK=d=>typeof d==='string'&&/^20\d\d-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+const emailOK=e=>typeof e==='string'&&/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(e)&&e.length<200;
+function initial(demo=false,plan=true){
+ let s={...(demo?Finance.sample():Finance.empty()),people:[],gifts:[],pledges:[],grants:plan?seeds.map(([name,ask,window,next],i)=>({id:'plan'+i,name,ask:ask*100,window,next,owner:'',due:'',stage:i===6?'Watch':'Research',award:0})):[],answers:questions.map(()=>''),checks:docs.map(()=>false),attendance:[]};
+ if(demo){
+  s.people=['Jordan Lee','Sam Brooks','Morgan Riley','Alex Chen','Taylor Park'].map((name,i)=>({id:'p'+i,name,email:'sample'+i+'@example.org',phone:'',target:100000*(i+1),notes:'',consent:false,blocked:false}));
+  s.gifts=s.payments.map((p,i)=>({...p,id:'g'+i,person:'p'+i%4,source:'Zeffy',fund:i%3?'general':'restricted',memo:'Sample campaign',reviewed:true}));
+  delete s.payments;
+  s.pledges=[{id:'a',person:'p0',due:'2026-12-14',amount:350000,auto:false,closed:false},{id:'b',person:'p2',due:'2027-01-18',amount:750000,auto:false,closed:false}];
+ }
+ return s
+}
+function validate(s){
+ Finance.validate(s);
+ let str=(v,n=240)=>typeof v==='string'&&v.length<=n&&!/[\x00-\x08\x0b-\x1f]/.test(v),amt=v=>Number.isSafeInteger(v)&&v>=0&&v<1e11,flag=v=>typeof v==='boolean';
+ for(let k of ['people','gifts','pledges','grants','attendance']){
+   let list=s[k];check(Array.isArray(list)&&list.length<=30000&&list.every(r=>/^[a-zA-Z0-9_-]{1,100}$/.test(r.id)&&typeof r.id==='string')&&new Set(list.map(r=>r.id)).size===list.length,'Check identifiers in '+k)
+ }
+ let people=new Map(s.people.map(r=>[r.id,r])),pledges=new Map(s.pledges.map(r=>[r.id,r]));
+ let emails=new Set();
+ for(let p of s.people){
+   check(str(p.name,100)&&p.name.trim()&&(p.email===''||emailOK(p.email))&&str(p.phone,50)&&amt(p.target)&&str(p.notes,600)&&flag(p.consent)&&flag(p.blocked)&&(p.thanksOK===undefined||flag(p.thanksOK)),'Check contact fields.');
+   if(p.email){check(!emails.has(p.email.toLowerCase()),'This email already belongs to a contact.');emails.add(p.email.toLowerCase())}
+ }
+ for(let p of s.pledges)check(people.has(p.person)&&dateOK(p.due)&&amt(p.amount)&&p.amount>0&&flag(p.auto)&&flag(p.closed),'Invalid pledge.');
+ for(let g of s.gifts)check(people.has(g.person)&&dateOK(g.date)&&amt(g.amount)&&g.amount>0&&['general','restricted','unassigned'].includes(g.fund)&&str(g.source,40)&&str(g.memo,160)&&flag(g.reviewed)&&(g.thank===undefined||flag(g.thank))&&(!g.pledge||pledges.get(g.pledge)?.person===g.person),'Check gift, date and donor.');
+ for(let g of s.grants)check(str(g.name,100)&&g.name.trim()&&amt(g.ask)&&amt(g.award)&&str(g.window,60)&&str(g.owner,80)&&str(g.next,600)&&(!g.due||dateOK(g.due))&&stages.includes(g.stage),'Check grant fields.');
+ check(s.answers.length===questions.length&&s.answers.every(a=>str(a,800))&&s.checks.length===docs.length&&s.checks.every(flag),'Check questionnaire.');
+ check(s.attendance.every(r=>dateOK(r.id)&&[r.boys,r.meals].every(v=>Number.isInteger(v)&&v>=0&&v<=5000)),'Check daily counts.');
+ return s
+}
+function balance(s,p){return Math.max(0,p.amount-sum(s.gifts.filter(g=>g.reviewed&&g.pledge===p.id)))}
+function status(s,p,today){return !balance(s,p)?'Paid':p.closed?'Closed':today>p.due?'Overdue':'Open'}
+function message(s,p,org){
+ let person=s.people.find(r=>r.id===p.person);
+ return {to:person.email,subject:'A note about your pledge to '+org,text:'Hello '+person.name+',\n\nThank you for supporting '+org+'. Our records show an outstanding pledge balance of '+(balance(s,p)/100).toLocaleString('en-US',{style:'currency',currency:'USD'})+' due '+p.due+'. If you’ve already sent your gift, please let us know so we can update our records. If your plans have changed, we’re happy to adjust the pledge.\n\nWith appreciation,\n'+org+'\n\nTo stop pledge reminders, reply STOP.'}
+}
+function hold(s,p,today){
+ const person=s.people.find(r=>r.id===p.person);
+ if(status(s,p,today)!=='Overdue')return 'Not overdue';
+ if(!person?.email||person.blocked||!person.consent)return 'Permission required';
+ if(!p.auto)return 'Not scheduled';
+ if(s.gifts.some(g=>g.person===p.person&&(!g.reviewed||(!g.pledge&&g.date>=p.due))))return 'Review gifts';
+ return ''
+}
+function outbox(s,today,org,sent){
+ const queue=[];
+ for(let g of s.gifts){
+  if(!g.reviewed||!g.thank||g.inactive||g.date>today||sent['gift_'+g.id])continue;
+  const person=s.people.find(p=>p.id===g.person);
+  if(!person?.email||!person.thanksOK||person.blocked)continue;
+  queue.push({id:'gift_'+g.id,msg:{to:person.email,subject:'Thank you for supporting '+org,text:'Hello '+person.name+',\n\nThank you for your gift to '+org+'. We appreciate the trust you’ve placed in our work and are grateful for your support.\n\nWith appreciation,\n'+org+'\n\nThis note is not a tax receipt. To stop these emails, reply STOP.'}})
+ }
+ for(let p of s.pledges)if(!sent[p.id]&&!hold(s,p,today))queue.push({id:p.id,msg:message(s,p,org)});
+ return queue
+}
+function viewerState(state){return {gifts:[],rows:state.rows.map(({date,amount,category,kind,fund},i)=>({id:String(i),date,category,kind,fund,amount,name:'Ledger entry'})),budgets:state.budgets,cash:state.cash}}
+return {viewerState,outbox,seeds,questions,docs,stages,initial,validate,balance,status,message,hold,emailOK,dateOK}
+})();
+if(typeof module!=='undefined')module.exports=Program;
+</script><script>(()=>{
+
+'use strict';
+const $=id=>document.getElementById(id),F=Finance,P=Program,offline=location.protocol==='file:'||window.OFFLINE;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>n==null?'—':(n/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:n%100?2:0,maximumFractionDigits:2});
+const label=(m,short=false)=>new Date(m+'-01T12:00Z').toLocaleDateString('en-US',{month:short?'short':'long',year:short?undefined:'numeric',timeZone:'UTC'});
+const now=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).format(new Date());
+const paths={
+ Overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ Transactions:'M3 7h18l-4-4M21 17H3l4 4',
+ Budget:'M12 2v10h10A10 10 0 0 0 12 2ZM8 4a9 9 0 1 0 12 12',
+ Forecast:'M3 18l6-7 4 4 8-10m-6 0h6v6',
+ Contacts:'M8 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8M1 21v-2q0-4 7-4t7 4v2M16 4q6 4 0 8M18 15q5 1 4 6',
+ Donations:'M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z',
+ Pledges:'M3 5h18v15H3zM3 10h18M7 3v4M17 3v4M8 15l3 2 5-4',
+ Grants:'M2 9 12 3l10 6H2ZM5 12v6M12 12v6M19 12v6M2 21h20',
+ Readiness:'M4 4h16v18H4zM8 2h8v5H8zM8 14l3 3 5-6',
+ Report:'M5 2h9l5 5v15H5zM9 11h6M9 15h6M9 19h4',
+ Settings:'M4 6h5M13 6h7M4 18h9M17 18h3M9 3v6M16 15v6M4 12h10M18 12h2M14 9v6',
+ shield:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6',
+ cash:'M3 8h18v12H3V6l15-3v5M21 12h-6v4h6',
+ inbound:'M18 6 6 18M6 7v11h11',outbound:'M6 18 18 6M7 6h11v11',menu:'M3 6h18M3 12h18M3 18h18',plus:'M12 4v16M4 12h16',close:'M5 5l14 14M5 19 19 5'
+};
+const icon=k=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+const btn=(t,a,c='',v='')=>`<button type="button" class="${c}" data-act="${a}" data-val="${esc(v)}">${t}</button>`;
+const go=(t,p,c='link')=>btn(t,'go',c,p);
+const tag=(t,c='')=>`<span class="tag ${c}">${esc(t)}</span>`;
+const field=(title,key,value='',type='text',props='')=>`<label>${title}<input name="${key}" type="${type}" value="${esc(value)}" ${props}></label>`;
+const amt=(title,key,value=0)=>field(title+' ($)',key,value/100,'number','min=0 max=999999999 step=.01 required');
+const box=(t,k,v)=>`<label><input type="checkbox" name="${k}" ${v?'checked':''}>${t}</label>`;
+const options=(arr,v)=>arr.map(a=>{let [key,title]=Array.isArray(a)?a:[a,a];return `<option value="${esc(key)}" ${key==v?'selected':''}>${esc(title)}</option>`}).join('');
+const pick=(title,k,arr,v)=>`<label>${title}<select name="${k}">${options(arr,v)}</select></label>`;
+const area=(title,k,value,n=600)=>`<label>${title}<textarea name="${k}" maxlength="${n}">${esc(value)}</textarea></label>`;
+const card=(title,content,action='')=>`<section class="card"><div class="row"><h2>${title}</h2><div class="actions">${action}</div></div>${content}</section>`;
+const table=(head,rows)=>rows.length?`<div class="wrap"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td data-l="${head[i]}"${v===''?' class="blank"':''}><div>${v}</div></td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">No entries to show.</div>';
+const info=(t,w=false)=>`<div class="info ${w?'notice':''}">${t}</div>`;
+const stat=(t,value,note='',k='cash',color='')=>`<div class="card stat"><div class="metric">${t}<span class="mark ${color}">${icon(k)}</span></div><div class="num">${value}</div><small>${note}</small></div>`;
+const stats=(...cards)=>`<div class="grid stats">${cards.join('')}</div>`;
+const dot=c=>`<i class="dot" style="background:${c}"></i>`;
+const grid=(a,b,c='')=>`<div class="grid ${c}">${a}${b}</div>`;
+const stack=(...a)=>`<div class="stack">${a.join('')}</div>`;
+const uid=()=>crypto.randomUUID(),colors=['#3869ae','#efb846','#57ac9a','#8b80c0','#de8862','#9aaec8'];
+let state,meta={org:'The Yellow House',demo:true,role:'admin',sent:{},audit:[]},page='Overview',month='2026-12',timer,filter='',kind='',offset=0,scenario={},onSave,saving=false;
+const today=()=>meta.demo?'2026-12-30':now(),editor=()=>meta.role==='admin';
+const people=()=>state.people.map(p=>[p.id,p.name]);
+const contact=id=>state.people.find(r=>r.id===id);
+function toast(t){$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',4500)}
+function modal(title,body,save,text='Save'){
+ onSave=save;
+ $('modal').innerHTML=`<form id="edit"><div class="row"><h2>${title}</h2>${btn(icon('close'),'close','bare')}</div>${body}<div class="error" id="err"></div><div class="actions">${btn(save?'Cancel':'Close','close')}<div class="spacer"></div>${save?`<button class="primary">${text}</button>`:''}</div></form>`;
+ $('modal').showModal()
+}
+function fail(e){if($('modal').open)$('err').textContent=e.message;else toast(e.message)}
+document.addEventListener('submit',async e=>{
+ e.preventDefault();if(saving)return;
+ if(e.target.id==="scenario"){let d=Object.fromEntries(new FormData(e.target));scenario={months:+d.months,incomeChange:+d.incomeChange,expenseChange:+d.expenseChange,extra:F.cents(d.extra),once:F.cents(d.once)};draw();return}
+ try{saving=true;let data=Object.fromEntries(new FormData(e.target));e.submitter?.setAttribute('disabled','');await onSave(data);$('modal').close()}catch(err){fail(err)}finally{saving=false;e.submitter?.removeAttribute('disabled')}
+});
+async function api(path,payload){
+ const res=await fetch('/api/'+path,{method:payload?'POST':'GET',headers:{'Content-Type':'application/json','X-House':'1'},body:payload?JSON.stringify(payload):undefined,redirect:'error',cache:'no-store'});
+ if(!res.ok)throw Error((await res.json().catch(()=>({}))).error||'Access denied. Check your session.');
+ return res.json()
+}
+function unpack(d){state=d.state;meta=d.meta;document.title=meta.org+' · Finance'}
+async function update(fn,msg='Saved'){
+ let next=structuredClone(state);fn(next);P.validate(next);
+ if(offline)state=next;else unpack(await api('save',{state:next,rev:meta.rev}));
+ draw();toast(msg+(offline?' · This tab only':''))
+}
+const change=(k,r)=>{const prev=month;if(r.date)month=r.date.slice(0,7);else if(k==='attendance')month=r.id.slice(0,7);return update(s=>{let i=s[k].findIndex(x=>x.id===r.id);if(i<0)s[k].push(r);else s[k][i]=r}).catch(err=>{month=prev;throw err})};
+function navigate(p){page=p;offset=0;filter=kind='';$('side').classList.remove('open');draw();window.scrollTo(0,0)}
+const names={Overview:'Overview',Transactions:'Transactions',Budget:'Budget',Forecast:'Forecast',Report:'Board report',Donations:'Donations',Contacts:'Donors & prospects',Pledges:'Pledges & email',Grants:'Grant pipeline',Readiness:'Grant preparation',Settings:'Setup & security'};
+function chrome(){
+ const nav=(t,list)=>`<div class="kicker">${t}</div>`+list.map(p=>go(icon(p)+names[p],p,'nav '+(p===page?'active':''))).join('');
+ $('side').innerHTML=`<div class="brand"><svg viewBox="0 0 40 42"><path fill="#ffd063" d="M2 17 20 2l18 15v22H25V25H15v14H2z"/><path fill="#fff4c9" d="M2 17 20 2v11L2 28z"/></svg><div>${esc(meta.org)}<small>Finance & giving</small></div></div>`+
+ nav('Finance',['Overview','Transactions','Budget','Forecast','Report'])+(editor()?nav('Development',['Donations','Contacts','Pledges','Grants','Readiness']):'')+`<div class="spacer"></div>`+(editor()?nav('Workspace',['Settings']):'')+`<footer>${icon('shield')}${offline?'Offline preview':meta.role==='admin'?'Administrator':'Finance viewer'}<br>${offline?'Changes last until reload':esc(meta.org)}</footer>`;
+ const short=editor()?{Overview:'Home',Transactions:'Money',Contacts:'Donors',Grants:'Grants'}:{Overview:'Home',Transactions:'Money',Budget:'Budget',Report:'Report'};
+ $('tabs').innerHTML=Object.entries(short).map(([p,t])=>go(icon(p)+t,p,p===page?'active':'')).join('')+btn(icon('menu')+'Menu','menu',short[page]?'':'active');
+ $('bar').innerHTML=btn(icon('menu'),'menu','bare mobile')+`<span class="wide">Workspace &nbsp; / &nbsp; </span><b>${names[page]}</b><div class="spacer"></div>`+(meta.demo?`<span class="pill"><i class="dot"></i>Sample data</span>`:tag(offline?'Offline':'Private','ok'))+(offline?'':btn('Refresh','refresh'));
+}
+function monthPick(){
+ let months=[...new Set([month,today().slice(0,7),...state.rows.map(r=>r.date.slice(0,7)),...state.gifts.map(g=>g.date.slice(0,7)),...(state.attendance||[]).map(r=>r.id.slice(0,7)),...Array.from({length:12},(_,i)=>F.shift(month,-i))])].sort().reverse();
+ return `<select id="month" aria-label="Reporting month">${options(months.map(m=>[m,label(m)]),month)}</select>`
+}
+const top=(title,desc,controls='')=>`<div class="row top"><div><h1>${esc(title)}</h1><p>${desc}</p></div><div class="actions">${controls}</div></div>`;
+function trend(){
+ const periods=Array.from({length:6},(_,i)=>F.shift(month,i-5));
+ const series=periods.map(m=>F.stats(F.monthly(state,m)));
+ let vals=series.flatMap(r=>[r.income,r.expense]),step=Math.ceil(Math.max(...vals.map(Math.abs),100)/400000)*100000;
+ let min=Math.min(0,...vals),max=step*4,py=v=>206-(v-min)*181/(max-min);
+ return `<div class="legend"><span>${dot(colors[0])}Income</span><span>${dot(colors[1])}Expenses</span></div><svg class="plot" viewBox="0 0 520 242" role="img" aria-label="Income versus expenses for six months" font-size="12" fill="#68798d">`+
+ [0,1,2,3,4].map(i=>`<path d="M49 ${py(i*step)}h463" stroke="#e5eaf0" stroke-dasharray="4 3"/><text x="0" y="${py(i*step)+4}">$${i*step/100000}k</text>`).join('')+
+ series.map((r,i)=>`<text x="${85+77*i}" y="231" text-anchor="middle">${label(periods[i],true)}</text>`+[r.income,r.expense].map((v,j)=>`<rect x="${62+77*i+25*j}" width="21" y="${Math.min(py(0),py(v))}" height="${Math.abs(py(0)-py(v))}" rx="4" fill="${colors[j]}"><title>${label(periods[i])} · ${j?'Expenses':'Income'} ${usd(v)}</title></rect>`).join('')).join('')+'</svg>'
+}
+function donut(cats){
+ let rows=cats.filter(b=>b.actual>0);if(rows.length>6)rows=[...rows.slice(0,5),{category:'Other categories',actual:F.sum(rows.slice(5),'actual')}];
+ let sum=F.sum(rows,'actual'),offset=0;
+ if(!sum)return '<div class="empty">No positive category totals.</div>';
+ return `<div class="split"><svg class="donut" viewBox="0 0 180 180">`+rows.map((r,i)=>{
+ let n=100*r.actual/sum,svg=`<circle cx="90" cy="90" r="73" fill="none" stroke="${colors[i]}" stroke-width="23" pathLength="100" stroke-dasharray="${Math.max(.01,n-.45)} 100" stroke-dashoffset="${-offset}" transform="rotate(-90 90 90)"><title>${esc(r.category)} · ${usd(r.actual)}</title></circle>`;offset+=n;return svg}).join('')+
+ `<text x="90" y="89" font-size="20" font-weight="650" text-anchor="middle" fill="#1b2b40">${usd(sum)}</text><text x="90" y="108" font-size="12" text-anchor="middle" fill="#6b7888">Spending</text></svg><div class="grow">`+
+ rows.map((r,i)=>`<div class="dotrow">${dot(colors[i])}<span class="grow">${esc(r.category)}</span><b>${Math.round(r.actual*100/sum)}%</b></div>`).join('')+'</div></div>'+(cats.some(b=>b.actual<0)?'<small>Positive net categories only. Credits appear in Budget.</small>':'')
+}
+function overview(report=false){
+ let rows=F.monthly(state,month),cur=F.stats(rows),prev=F.stats(F.monthly(state,F.shift(month,-1))),cats=F.categories(state,month),alerts=F.alerts(state,month).filter(a=>editor()||a.type!=='Possible duplicate'),cash=state.cash;
+ const delta=k=>prev[k]>0?`<b class="${(k==='expense'?cur[k]<=prev[k]:cur[k]>=prev[k])?'pos':'neg'}">${cur[k]>=prev[k]?'↑':'↓'} ${Math.abs(100*(cur[k]/prev[k]-1)).toFixed(1)}%</b> vs prior month`:'No prior comparison';
+ let gifts=state.gifts.filter(g=>g.reviewed&&g.date.startsWith(month));
+ return top(report?meta.org+' · Board report':'Financial overview',report?label(month)+(meta.demo?' · SAMPLE DATA':''):'Income, spending and reserves for '+label(month)+'.',monthPick()+(report?btn('Print / Save PDF','print','primary')+(meta.ai?btn('AI brief','analyze'):''):go(icon('Report')+' Board report','Report','primary')))+
+ (!rows.length?info('No activity recorded for this period. '+(editor()?go('Import transactions','Settings'):''),true):'')+
+ stats(stat('Unrestricted cash',usd(cash?.general),cash?'As of '+label(cash.month):'Enter a month-end balance'),stat('Income',usd(cur.income),delta('income'),'inbound','mint'),stat('Expenses',usd(cur.expense),delta('expense'),'outbound','gold'),stat(cur.net>=0?'Net surplus':'Net deficit',usd(cur.net),cur.income>0?(100*cur.net/cur.income).toFixed(1)+'% of income':'Income less expenses','Forecast','lilac'))+
+ grid(card('Income vs. expenses',trend(),tag('6 months')),card('Spending by category',donut(cats),go('View budget →','Budget')),'charts')+
+ (report?stack(card('Operating budget',budgetRows(cats,false)),card('Cash and reserves',`<p>${cash?label(cash.month)+' · Restricted '+usd(cash.restricted)+' · Unrestricted '+usd(cash.general)+' · Reserve floor '+usd(cash.reserve):'No balance confirmed.'}</p>`+projectionText()),info('This summary excludes transfers, card settlements and unbooked pledges. Compare balances and fund allocations with the ledger before circulation.')):
+ grid(card('Needs attention',alerts.slice(0,5).map(a=>`<div class="line"><div class="grow"><b>${esc(a.name)}</b><br><small>${a.type}</small></div>${tag(usd(a.amount),'warn')}${go('Review →',a.page)}</div>`).join('')||'<p>No budget or duplicate flags this month.</p>',tag(alerts.length+' flags')),card('Fund balances',cash?`<p>Month end · ${label(cash.month)}</p><div class="line">Restricted cash <div class="spacer"></div><b>${usd(cash.restricted)}</b></div><div class="line">Reserve floor<div class="spacer"></div><b>${usd(cash.reserve)}</b></div><div class="line">Above reserve<div class="spacer"></div><b>${usd(cash.general-cash.reserve)}</b></div>`:'<p>No balance confirmed.</p>',go('Forecast →','Forecast'))))+
+ (editor()&&!report?card('Giving this month',`<p>${usd(F.sum(gifts))} across ${gifts.length} confirmed gifts. Tracked separately from ledger income.</p>`,go('Donations →','Donations')):'')
+}
+
+
+const add=(t,action)=>editor()?btn(icon('plus')+t,action,'primary'):'';
+const funds=[['general','Unrestricted'],['restricted','Restricted'],['unassigned','Unassigned']];
+const kinds=['income','expense','transfer','card_payment'];
+const fundName=f=>funds.find(a=>a[0]===f)?.[1];
+const search=()=>`<input aria-label="Search" id="search" placeholder="Search records" value="${esc(filter)}">`;
+const matches=(...v)=>v.join(' ').toLowerCase().includes(filter.toLowerCase());
+function paged(headers,rows){
+ if(offset>=rows.length)offset=0;
+ return table(headers,rows.slice(offset,offset+40))+(rows.length>40?`<div class="row"><small>${offset+1}–${Math.min(offset+40,rows.length)} of ${rows.length}</small><div class="actions">${offset?btn('Previous','prev'):''}${offset+40<rows.length?btn('Next','next'):''}</div></div>`:'')
+}
+function transactions(){
+ let list=F.monthly(state,month).filter(r=>(!kind||kind===r.kind)&&matches(r.name,r.category,r.fund,r.id)).sort((a,b)=>b.date.localeCompare(a.date));
+ return top('Transactions','Enter signed amounts. Expenses are negative. Transfers and card payments are excluded from totals.',monthPick()+add('Entry','entry')+(editor()?btn('Export CSV','exportLedger'):''))+
+ card('Ledger · '+list.length,paged(['Date','Description','Category','Kind','Fund','Amount',''],list.map(r=>[r.date,esc(r.name),esc(r.category),tag(r.kind),fundName(r.fund),usd(r.amount),editor()?btn('Edit','entry','link',r.id):''])),search()+`<select id="kind">${options([['','All kinds'],...kinds],kind)}</select>`)+info('Transactions are management records. Reconcile the ledger with QuickBooks before sharing reports. '+(editor()?go('Import CSV or review connections →','Settings'):''))
+}
+function entry(id){
+ let r=state.rows.find(r=>r.id===id)||{date:month+'-01',kind:'expense',fund:'unassigned'};
+ modal('Ledger entry',field('Date','date',r.date,'date','required')+field('Description','name',r.name,'text','required maxlength=90')+field('Category','category',r.category,'text','required maxlength=60')+grid(pick('Kind','kind',kinds,r.kind),pick('Fund','fund',funds,r.fund))+field('Signed USD · negative for expenses','amount',r.amount/100,'number','step=.01 required'),d=>change('rows',{...d,id:id||uid(),amount:F.cents(d.amount)}))
+}
+function budgetRows(cats,edit=true){
+ return table(['Category','Monthly limit','Spent','Remaining','Status',''],cats.map(b=>[esc(b.category),usd(b.limit),usd(b.actual),usd(b.limit===null?null:b.limit-b.actual),b.limit===null?tag('Set limit'):b.actual>b.limit?tag('Over budget','warn'):tag('On track','ok'),edit&&editor()?btn('Edit','limit','link',b.category):'']))
+}
+function budget(){
+ const cats=F.categories(state,month);
+ return top('Budget','Monthly limits apply across all periods and funds.',monthPick()+add('Category','limit'))+stats(stat('Budgeted',usd(F.sum(state.budgets,'limit'))),stat('Net expenses',usd(F.sum(cats,'actual')),'Includes credits','outbound','gold'),stat('Unbudgeted',usd(F.sum(cats.filter(c=>c.limit===null),'actual'))))+card('Budget vs. actual',budgetRows(cats))
+}
+function limit(category){
+ let b=state.budgets.find(x=>x.category===category);
+ modal('Monthly limit',field('Expense category','category',category,'text',category?'readonly':'required maxlength=60')+amt('Monthly limit','limit',b?.limit),d=>update(s=>{s.budgets=s.budgets.filter(x=>x.category!==d.category);s.budgets.push({category:d.category,limit:F.cents(d.limit)})}))
+}
+function balances(){
+ let c=state.cash||{};
+ modal('Month-end balances',info('Use reconciled balances after accounting for unpaid card obligations. This replaces the forecast starting point.')+field('Last closed month','month',c.month||month,'month','required')+amt('Unrestricted cash','general',c.general)+amt('Restricted cash','restricted',c.restricted)+amt('Minimum operating reserve','reserve',c.reserve),d=>update(s=>{s.cash={month:d.month,general:F.cents(d.general),restricted:F.cents(d.restricted),reserve:F.cents(d.reserve)}}))
+}
+function projectionText(){
+ try{let f=F.forecast(state);return `<p>At the three-month unrestricted average, estimated cash in 12 months is ${usd(f.points.at(-1).balance)}. ${f.breach?'First below reserves in '+label(f.breach.month)+'.':'No reserve breach projected.'}</p>`}catch(e){return info(esc(e.message),true)}
+}
+// Scenario inputs never alter the saved ledger or the baseline board report.
+function forecast(){
+ let head=top('Cash forecast','Based on three months of unrestricted operating activity.',editor()?btn('Set balances','balances','primary'):'');
+ let f;try{f=F.forecast(state,scenario)}catch(e){return head+info(esc(e.message),true)+go('View transactions','Transactions')}
+ let pts=f.points,res=state.cash.reserve,vals=[res,0,...pts.map(r=>r.balance)],lo=Math.min(...vals),hi=Math.max(...vals,1),y=n=>185-(n-lo)*164/(hi-lo),x=i=>70+585*i/(pts.length-1);
+ let svg=`<svg class="plot" viewBox="0 0 680 220" font-size="12" fill="#607287">`+
+ [0,.25,.5,.75,1].map(t=>`<text x="0" y="${y(lo+(hi-lo)*t)+4}">${Math.round((lo+(hi-lo)*t)/100000)}k</text><path d="M70 ${y(lo+(hi-lo)*t)}H655" stroke="#e4e9ef"/>`).join('')+
+ `<path d="M70 ${y(res)}H655" stroke="#c88b19" stroke-dasharray="5 4"/><polyline stroke="#3467ad" stroke-width="3" fill="none" points="${pts.map((p,i)=>x(i)+','+y(p.balance)).join(' ')}"/>`+
+ pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.balance)}" r="3" fill="${p.balance<res?'#b44929':'#3467ad'}"><title>${p.month} · ${usd(p.balance)}</title></circle>`+(i%((pts.length-1)/4)===0?`<text x="${x(i)}" y="209" text-anchor="middle">${p.month}</text>`:'')).join('')+'</svg>';
+ return head+stats(stat('Starting cash',usd(state.cash.general),label(state.cash.month)),stat('Monthly net',usd(f.income-f.expense),'Before one-time income'),stat('Ending balance',usd(pts.at(-1).balance),label(pts.at(-1).month)),stat('Below reserve',f.breach?f.breach.month:'Never','Floor '+usd(res),'Forecast','gold'))+
+ grid(card('Projected unrestricted cash',svg+info((f.negative?'Negative cash in '+f.negative.month+'. ':'')+'Gold line shows the minimum reserve. No unconfirmed grants or pledges included.',!!f.negative)),card('What if?',`<form class="form" id="scenario">${pick('Months ahead','months',[12,24,36],scenario.months||12)}${field('Income change (%)','incomeChange',scenario.incomeChange||0,'number','min=-100 max=500 required')}${field('Expense change (%)','expenseChange',scenario.expenseChange||0,'number','min=-100 max=500 required')}${amt('Additional monthly cost','extra',scenario.extra)}${amt('One-time income in month 1','once',scenario.once)}<div class="actions"><button class="primary">Recalculate</button>${btn('Reset','reset')}</div></form>`),'charts')+
+ card('Monthly projection',table(['Month','Income','Expenses','End balance'],pts.slice(1).map(p=>[p.month,usd(p.income),usd(p.expense),usd(p.balance)])))
+}
+// Keep the gift register isolated from ledger totals.
+function contacts(){
+ const totals=new Map();for(let g of state.gifts)if(g.reviewed)totals.set(g.person,(totals.get(g.person)||0)+g.amount);
+ return top('Donors & prospects','Targets are potential gifts. Only confirmed donations count as giving.',add('Contact','person'))+
+ stats(stat('Confirmed donors',totals.size),stat('Prospects',state.people.length-totals.size),stat('Potential asks',usd(F.sum(state.people,'target')),'Across all contacts'))+
+ card('Directory',paged(['Name','Email','Relationship','Lifetime giving','Next ask',''],state.people.filter(p=>matches(p.name,p.email,p.phone,totals.has(p.id)?'donor':'prospect')).map(p=>[esc(p.name),esc(p.email),totals.has(p.id)?tag('Donor','ok'):tag('Prospect'),usd(totals.get(p.id)||0),usd(p.target),btn('Profile','person','link',p.id)])),search())
+}
+function person(id){
+ let p=contact(id)||{};
+ modal('Contact profile',field('Name','name',p.name,'text','required maxlength=100')+field('Email','email',p.email,'email')+field('Phone','phone',p.phone)+amt('Next ask','target',p.target)+area('Relationship notes · no sensitive details','notes',p.notes)+box('Permission to email pledge reminders confirmed','consent',p.consent)+box('Permission for thank-you emails confirmed','thanksOK',p.thanksOK)+box('Do not email · overrides permission','blocked',p.blocked)+(id?table(['Gift date','Amount','Review'],state.gifts.filter(g=>g.person===id).map(g=>[g.date,usd(g.amount),g.reviewed?'Confirmed':'Pending'])):''),d=>change('people',{...d,id:id||uid(),target:F.cents(d.target),blocked:!!d.blocked,consent:!!d.consent,thanksOK:!!d.thanksOK}))
+}
+function donations(){
+ let gifts=state.gifts.filter(g=>g.date.startsWith(month)),confirmed=gifts.filter(g=>g.reviewed),pending=state.gifts.filter(g=>!g.reviewed);
+ return top('Donations','Gift register only. Record deposits in the ledger separately.',monthPick()+add('Record gift','gift'))+
+ stats(stat('Confirmed gifts',usd(F.sum(confirmed)),confirmed.length+' donations'),stat('Restricted',usd(F.sum(confirmed.filter(g=>g.fund==='restricted')))),stat('Awaiting review',pending.length,'Across all months'))+
+ (pending.length?info('Unconfirmed payments by month · '+[...new Set(pending.map(g=>g.date.slice(0,7)))].sort().reverse().map(m=>btn(esc(label(m)),'giftMonth','link',m)).join(' &nbsp; '),true):'')+card('Gift register',paged(['Date','Donor','Source','Fund','Amount','Status',''],gifts.sort((a,b)=>b.date.localeCompare(a.date)).filter(g=>matches(contact(g.person).name,g.source,g.memo,g.reviewed?'confirmed':'pending')).map(g=>[g.date,esc(contact(g.person).name),esc(g.source),fundName(g.fund),usd(g.amount),g.reviewed?tag('Confirmed','ok'):tag('Review','warn'),btn('Open','gift','link',g.id)])),search())+
+ info('Zeffy payments require confirmation before they count as gifts. Exclude tickets, refunded payments and duplicates. '+go('Review sync →','Settings'))
+}
+function gift(id){
+ if(!state.people.length){toast('Add a contact first, then reopen this form.');return person('')}
+ let g=state.gifts.find(r=>r.id===id)||{},locked=id.startsWith('z_');
+ modal('Gift details',pick('Donor','person',people(),g.person)+field('Gift date','date',g.date||today(),'date','required')+amt('Gift amount','amount',g.amount)+pick('Fund','fund',funds,g.fund||'unassigned')+(locked?tag('Zeffy payment'):pick('Source','source',['Check','Cash','Bank transfer','Other'],g.source))+field('Campaign or reference','memo',g.memo,'text','maxlength=160')+pick('Apply to pledge · match donor','pledge',[['','No pledge'],...state.pledges.map(p=>[p.id,contact(p.person).name+' · '+p.due+' · '+usd(p.amount)])],g.pledge)+box('Verified gift, amount and status','reviewed',g.reviewed)+box('Schedule a single thank-you email','thank',g.thank)+info(esc(meta.sent['gift_'+id]||'Requires donor permission and enabled delivery. Check for an existing Zeffy thank-you first.')),d=>{let r={...d,id:id||uid(),amount:F.cents(d.amount),reviewed:!!d.reviewed,thank:!!d.thank};if(locked)Object.assign(r,{person:g.person,date:g.date,amount:g.amount,source:'Zeffy',fingerprint:g.fingerprint,inactive:!!g.inactive});F.check(!r.inactive||!r.reviewed,'Verify the missing or refunded payment in Zeffy first.');return change('gifts',r)});
+ if(locked)for(let key of ['person','date','amount'])$('edit').elements[key].disabled=true
+}
+function pledges(){
+ let list=state.pledges,late=list.filter(p=>P.status(state,p,today())==='Overdue');
+ return top('Pledges & email','Only promises with a due date are tracked here.',add('Pledge','pledge'))+
+ stats(stat('Open balance',usd(list.filter(p=>!p.closed).reduce((a,p)=>a+P.balance(state,p),0))),stat('Overdue',usd(late.reduce((a,p)=>a+P.balance(state,p),0)),late.length+' overdue pledges'),stat('Email delivery',meta.mail?'Enabled':'Off','One reminder per pledge'))+
+ card('Pledge register',paged(['Donor','Due','Pledged','Balance','Status','Email',''],list.filter(p=>matches(contact(p.person).name,P.status(state,p,today()))).map(p=>[btn(esc(contact(p.person).name),'pledge','link',p.id),p.due,usd(p.amount),usd(P.balance(state,p)),tag(P.status(state,p,today()),late.includes(p)?'warn':''),esc(meta.sent[p.id]||P.hold(state,p,today())||(meta.mail?'Scheduled':'Dry run')),btn('Preview','preview','link',p.id)])),search())+
+ info('To schedule, record permission in the donor profile and select automatic reminders on the pledge. Review unallocated gifts before sending. Record STOP replies using Do not email.',true)
+}
+function pledge(id){
+ if(!state.people.length){toast('Add a contact first, then reopen this form.');return person('')}
+ let p=state.pledges.find(x=>x.id===id)||{};
+ modal('Pledge details',pick('Donor','person',people(),p.person)+amt('Pledged','amount',p.amount)+field('Due','due',p.due,'date','required')+box('Close without collecting the remaining balance','closed',p.closed)+box('Schedule one automatic reminder when overdue','auto',p.auto)+info('The server must have email delivery enabled. A payment only reduces this pledge when assigned to it.'),d=>change('pledges',{...d,id:id||uid(),amount:F.cents(d.amount),closed:!!d.closed,auto:!!d.auto}))
+}
+function preview(id){
+ let p=state.pledges.find(x=>x.id===id),m=P.message(state,p,meta.org);
+ modal('Reminder preview',info(esc(meta.sent[id]||P.hold(state,p,today())||(meta.mail?'Eligible for the next run':'Delivery disabled')))+`<p>To ${esc(m.to||'—')}</p><h3>${esc(m.subject)}</h3><p class="note">${esc(m.text)}</p>`)
+}
+
+
+function grants(){
+ let gs=state.grants,plan=gs.some(g=>g.id==='plan0');
+ return top('Grant pipeline','Track research, application deadlines and award decisions.',add('Opportunity','grant'))+
+ stats(stat('Opportunities',gs.length,'Including watchlist','Grants'),stat('Submitted',usd(F.sum(gs.filter(g=>g.stage==='Submitted'),'ask')),'Awaiting a decision'),stat('Awarded',usd(F.sum(gs.filter(g=>g.stage==='Awarded'),'award')),'Tracked separately from deposits','cash','mint'))+
+ (plan?info('<b>First-year target · $38,000</b> &nbsp; Meals $18,000 + state $10,000 + city $10,000. From the Dec 28, 2026 plan. Confirm eligibility and dates with each funder.'): '')+
+ card('Opportunities',table(['Funder','Ask','Stage','Owner / deadline','Next action',''],gs.slice().sort((a,b)=>(a.due||'z').localeCompare(b.due||'z')).map(g=>{
+ let url=P.seeds.find((_,i)=>g.id==='plan'+i)?.[4];
+ return [`<b>${esc(g.name)}</b><br>${url?`<a class="visit" href="${url}" rel="noreferrer" target="_blank">Open grant page ↗</a>`:''}`,usd(g.ask),tag(g.stage,g.stage==='Awarded'?'ok':''),esc(g.owner||'Unassigned')+'<br>'+tag(g.due||g.window||'Verify date',g.due&&g.due<today()&&['Preparing','Research'].includes(g.stage)?'warn':''),esc(g.next),btn('Edit','grant','link',g.id)+' '+btn('Draft','draft','link',g.id)]
+ })),go('Application checklist →','Readiness'))+
+ info('No applications are submitted automatically. Keep religious activities separate from public funding requests. Review eligibility and any overnight arrangements with qualified counsel.')
+}
+// Grant windows come from the uploaded plan. Only the user enters a verified deadline.
+function grant(id){
+ let g=state.grants.find(r=>r.id===id)||{};
+ modal('Grant opportunity',field('Funder','name',g.name,'text','required maxlength=100')+grid(amt('Request','ask',g.ask),amt('Award','award',g.award))+pick('Stage','stage',P.stages,g.stage)+field('Owner','owner',g.owner)+field('Planning window','window',g.window)+field('Confirmed deadline','due',g.due,'date')+area('Next action','next',g.next),d=>change('grants',{...d,id:id||uid(),ask:F.cents(d.ask),award:F.cents(d.award)}))
+}
+function draft(id){
+ let g=state.grants.find(r=>r.id===id),a=state.answers;
+ let focus=({plan0:'after-school meals and snacks',plan1:'mentoring and homework support',plan3:'emotional support for teens',plan5:'youth program improvements'})[id]||'after-school support';
+ let text=`Dear ${g.name} team,\n\n${meta.org} is seeking ${usd(g.ask)} for ${focus}. We serve ${a[0]||'[confirm participation]'} young people, ages ${a[1]||'[age range]'}. Our program operates ${a[2]||'[days and hours]'}.\n\n${a[19]||'[Add a measurable outcome.]'}\n\n[Explain how the requested amount will be used and how results will be measured.]\n\nCould you confirm the current eligibility requirements and next steps for submitting a proposal?\n\nWith appreciation,\n${g.owner||'[Staff contact]'}\n${meta.org}`;
+ modal('Inquiry letter',info('Working draft only. Confirm facts, eligibility and budget before use.')+area('Edit for this download','letter',text,5000),d=>download('grant-inquiry.txt',d.letter),'Download draft')
+}
+function readiness(){
+ let logs=state.attendance.filter(r=>r.id.startsWith(month)).sort((a,b)=>b.id.localeCompare(a.id));
+ return top('Grant preparation','Based on the December 2026 questionnaire. Use aggregate counts only.',monthPick()+add('Daily counts','attendance'))+
+ info('Do not enter children’s names, histories, diagnoses or identifying details. “Not sure” is fine. Verify all facts before applying.',true)+
+ grid(card('Intake questionnaire',`<p>${state.answers.filter(a=>a.trim()).length} of 21 answered</p>`+['Participants','Program','Finances & building','Next steps'].map((t,i)=>`<div class="line"><b class="grow">${t}</b>${btn('Edit','questions','link',i)}</div>`).join('')),card('Application checklist',P.docs.map((t,i)=>`<div class="line">${btn((state.checks[i]?'☑ ':'☐ ')+t,'check','link',i)}</div>`).join('')))+
+ card('Attendance & meals',`<p>${F.sum(logs,'boys')} visits · ${F.sum(logs,'meals')} meals · ${logs.length} days logged</p>`+table(['Date','Visits','Meals',''],logs.map(r=>[r.id,r.boys,r.meals,btn('Edit','attendance','link',r.id)])))
+}
+function questions(v){
+ let start=[0,6,10,16][v],end=[6,10,16,21][v];
+ modal('Program questionnaire',P.questions.slice(start,end).map((t,i)=>area((i+start+1)+'. '+t,'q'+(i+start),state.answers[i+start],800)).join(''),d=>update(s=>{for(let i=start;i<end;i++)s.answers[i]=d['q'+i]}))
+}
+function attendance(id){
+ let r=state.attendance.find(x=>x.id===id);
+ modal('Daily counts',field('Date · replaces existing totals for this day','id',id||today(),'date',id?'readonly':'required')+field('Visits','boys',r?.boys,'number','min=0 required')+field('Meals','meals',r?.meals,'number','min=0 required'),d=>change('attendance',{id:d.id,boys:+d.boys,meals:+d.meals}))
+}
+function download(name,text){
+ let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function settings(){
+ return top('Setup & security',offline?'Offline preview. Changes disappear on reload. Use fictional data only.':'One organization per private instance.')+
+ grid(card('Data sources',[
+ ['QuickBooks',meta.qbo?'Connected':meta.auth?'Authorization needed':'Not configured',meta.auth&&!meta.qbo?btn('Connect','connect'): ''],
+ ['Zeffy',meta.zeffy?'Configured':'Not configured',''],['Email',meta.mail?'Enabled':'Off','']
+ ].map(([k,v,a])=>`<div class="line"><b class="grow">${k}</b>${tag(v)}${a}</div>`).join('')+
+ (meta.qbo||meta.zeffy?`<p>Last staged pull · ${esc(meta.syncAt||'Never')}</p><p>${esc(meta.syncError||'')}</p><div class="actions">${btn('Pull for review','sync')}${meta.staged?btn('Review import','review','primary'):''}</div>`:'')+
+ info('Configure credentials on the server only. Preview mode cannot connect or send email.')),
+ card('Ledger import',`<p>Replace the ledger with a complete CSV. Other records stay separate. Assign the correct fund to every entry.</p><br><div class="actions">${btn('CSV template','template')}<label>Choose CSV<input type="file" id="file" accept=".csv"></label></div>`+info('Use stable IDs, ISO dates and signed USD. Mark transfers and card settlements explicitly.')))+
+ grid(card('Private deployment',`<p>Prepare a separate installation for another organization. Download a configuration outline with no donor records, financial data or credentials.</p><br>${btn('Prepare deployment','deploy','primary')}`),
+ card('Access & privacy',`<p>${offline?'No automatic connections or browser storage.':'Encrypted server records. Admins can edit. Finance viewers cannot access donor or grant files.'}</p><p>Never store bank logins, payment card numbers or children’s private information.</p>`+(offline?btn('Reset sample','sample')+' '+btn('Clear sample','blank'):'')))+
+ card('Recent activity',table(['Time (UTC)','Account','Event'],(meta.audit||[]).map(a=>[esc(a.at),esc(a.user),esc(a.event)])))
+}
+function deploy(){
+ modal('Prepare a private instance',info('This creates a settings file only. The recipient needs the source ZIP and deployment guide. No server will start.')+field('Organization','org',meta.org,'text','required maxlength=90')+field('Private hostname','host','','text','placeholder="finance.example.org" required')+field('Administrator email','email','','email','required')+box('Include the seven Yellow House plan opportunities','plan',meta.org==='The Yellow House'),d=>{
+ F.check(/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(d.host)&&P.emailOK(d.email),'Check hostname and email.');
+ download('instance.json',JSON.stringify({org:d.org,host:d.host.toLowerCase(),admins:[d.email.toLowerCase()],viewers:[],plan:!!d.plan,team:'',aud:'',send:false},null,2))
+ },'Download configuration')
+}
+function draw(){
+ chrome();
+ $('body').innerHTML=(offline&&meta.demo?info('<b>Demo.</b> The donors, gifts and finances are made up. The grant list is real. Try anything. Changes disappear when you reload.',true):'')+({Overview:overview,Transactions:transactions,Budget:budget,Forecast:forecast,Report:()=>overview(true),Contacts:contacts,Donations:donations,Pledges:pledges,Grants:grants,Readiness:readiness,Settings:settings})[page]()
+}
+function resetDemo(sample){
+ modal('Reset this preview',info('This clears edits in this tab.'),()=>{state=P.initial(sample);meta.demo=sample;month=sample?'2026-12':now().slice(0,7);navigate('Overview')},'Continue')
+}
+async function refresh(){unpack(await api('state'));draw()}
+async function review(){
+ let d=await api('stage');
+ modal('Review staged pull',info('QuickBooks replaces the full ledger, including edits and older months. Zeffy merges by payment ID. Match pledges and confirm gifts separately.',true)+
+ `<p>${esc(d.summary)}</p>`+table(['Month','Income','Expenses'],d.months.map(m=>[m.month,usd(m.income),usd(m.expense)]))+box('I checked totals and backed up the existing records','agree',false),async data=>{
+ F.check(data.agree,'Confirm review first.');unpack(await api('apply',{rev:meta.rev,id:d.id}));draw()
+ },'Apply import')
+}
+function analyze(){
+ modal('Draft a board brief',info('Send three months of income, expense and net totals to the OpenAI API? No names or transaction details are included. Review the result before sharing.'),async()=>{
+ const result=await api('analyze',{month});
+ setTimeout(()=>modal('AI draft · verify before sharing','<p class="note">'+esc(result.text)+'</p>'),0)
+ },'Generate')
+}
+function exportLedger(){
+ modal('Export the full ledger',info('This download contains transaction descriptions and amounts from all months. Store the file privately. The download is not encrypted.',true),()=>{
+ const keys=['id','date','name','category','kind','fund','amount'];
+ const quote=s=>'"'+String(s).replace(/^[=+@\-\t\r]/,c=>"'"+c).replaceAll('"','""')+'"';
+ download('ledger.csv',[keys.join(','),...state.rows.map(r=>keys.map(k=>k==='amount'?(r.amount/100).toFixed(2):quote(r[k])).join(','))].join('\r\n'))
+ },'Export CSV')
+}
+const actions={giftMonth:m=>{month=m;filter='pending';offset=0;draw()},exportLedger,analyze,go:navigate,menu:()=>$('side').classList.toggle('open'),close:()=>$('modal').close(),print:()=>window.print(),entry,limit,balances,person,gift,pledge,preview,grant,draft,questions,attendance,deploy,refresh,review,
+ check:i=>update(s=>s.checks[i]=!s.checks[i]),reset:()=>{scenario={};draw()},prev:()=>{offset-=40;draw()},next:()=>{offset+=40;draw()},blank:()=>resetDemo(false),sample:()=>resetDemo(true),
+ template:()=>download('ledger-template.csv','id,date,name,category,kind,fund,amount\nEXAMPLE1,2026-12-01,Office supplies,Administration,expense,general,-25.99\nEXAMPLE2,2026-12-02,Grant deposit,Grant,income,restricted,200.00\n'),
+ connect:async()=>{location.href=(await api('connect',{})).url},
+ sync:async()=>{toast('Pulling records for review…');await api('sync',{});await refresh();await review()}
+};
+document.addEventListener('click',async e=>{
+ let b=e.target.closest('button[data-act]');
+ if($('side').classList.contains('open')&&!e.target.closest('aside')){$('side').classList.remove('open');return}
+ if(!b)return;
+ try{await actions[b.dataset.act](b.dataset.val)}catch(err){fail(err)}
+});
+document.addEventListener('change',async e=>{
+ let t=e.target;
+ if(t.id==='month'){month=t.value;filter='';offset=0;draw()}
+ if(t.id==='kind'){kind=t.value;draw()}
+ if(t.id==='file'&&t.files[0])try{
+ let rows=F.csv(await t.files[0].text()),s=F.stats(rows);
+ modal('Replace ledger?',info(`${rows.length} entries · Income ${usd(s.income)} · Net expenses ${usd(s.expense)}. All previous ledger entries will be replaced.`,true),()=>{month=rows.map(r=>r.date.slice(0,7)).sort().at(-1);return update(x=>x.rows=rows)},'Replace ledger')
+ }catch(err){fail(err)}finally{t.value=''}
+});
+document.addEventListener('input',e=>{if(e.target.id==='search'){filter=e.target.value;offset=0;draw();$('search').focus();$('search').setSelectionRange(filter.length,filter.length)}});
+async function start(){
+ if(offline)state=P.initial(true);
+ else{
+  if(location.hash.startsWith('#key=')){let key=location.hash.slice(5);history.replaceState(null,'','/');await api('login',{key})}
+  unpack(await api('state'));month=[...state.rows,...state.gifts].map(r=>r.date.slice(0,7)).sort().at(-1)||now().slice(0,7)
+ }
+ draw()
+}
+start().catch(()=>{$('body').textContent='Private workspace. Use the sign-in link from the local server or your authorized organization account.'})
+
+
+})();
+</script></body></html>
