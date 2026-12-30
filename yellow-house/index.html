@@ -232,6 +232,17 @@ dialog textarea[name=letter]{min-height:300px}
 @media(max-width:640px){.seg{display:flex}.seg button{flex:1;min-width:0}.subtabs button{flex:1;padding:10px 4px;font-size:14px}.trio{gap:8px}.trio div{padding:12px;min-width:0;flex-direction:column;gap:4px}.searches{grid-template-columns:minmax(0,1fr)}.write{min-height:44px}}
 @media print{.seg,.subtabs{display:none}}
 
+.past{background:#fffbe6;border:1px solid var(--line);border-radius:12px;padding:14px}
+.detail .past ul{list-style:none;padding:0;margin:10px 0 12px}
+.past li{padding:8px 0;border-top:1px solid var(--line);line-height:1.4}
+.past li span{display:flex;justify-content:space-between;gap:12px}
+.past li small{display:block}
+.past>p+a{margin-top:6px}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:12px}
+.perk{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.perk p{margin:0;color:var(--ink)}
+.perk .actions{margin-top:auto;padding-top:6px;align-items:center}
+.perkhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .detail{display:grid;gap:14px}
 .detail p{margin-top:2px;color:var(--ink)}
 .detail ul,.detail ol{margin:4px 0 0;padding-left:20px;line-height:1.6}
@@ -547,7 +558,7 @@ const details={
   gives:'$25,000 for one year, starting September 1.',funds:'Making an existing youth program better. It does not start new programs.',who:'New York City nonprofits whose staff work directly with youth, with a yearly budget between $250,000 and $5 million.',
   send:['Background, one page','Program and improvement plan, up to six pages','Project budget and reasons for it','Organization budget','Audited or certified financial statements','IRS Form 990, or why you are exempt'],steps:['Pick one thing to improve, such as homework help.','Get the financial statements ready now.','Apply online when it opens in January.'],watch:'A religious group covered by a parent organization’s tax letter should send that letter.'},
  plan6:{apply:['See the State’s open funding','https://omh.ny.gov/omhweb/rfp/'],more:[['Last round’s rules (PDF)','https://omh.ny.gov/omhweb/rfp/2026/yssp3/youth_safe_spaces.pdf']],contact:'Use the contact named in the next notice',
-  gives:'Our goal is $250,000. Check the next notice for the real amount.',funds:'Safe places and emotional support for ages 12 to 24.',who:'The last round left out New York City.',
+  gives:'Past winners got $250,000 a year for existing programs, or $500,000 a year for new ones, for five years.',funds:'Safe places and emotional support for ages 12 to 24.',who:'The last round left out New York City.',
   send:['Nothing yet'],steps:['Finish State prequalification so the house is ready.','Check the State page each month.'],watch:'Closed September 17, 2026.'},
  plan7:{apply:['Start the letter','https://bbgm-apply.yourcausegrants.com/apply/programs/629d526e-1f4a-4787-aa0e-741cc5c9ff59'],more:[['Eligibility form and steps','https://charleshaydenfoundation.org/submit-inquiry-form/'],['Their guidelines','https://charleshaydenfoundation.org/guidelines/']],contact:'Portal only. They do not take calls about funding.',needs:[3],
   gives:'They do not state an amount.',funds:'Programs that help young people ages 5 to 18 succeed in New York City.',who:'New groups, or groups not funded in the last three years. Religious groups may be considered for programs that serve the broader community.',
@@ -558,6 +569,40 @@ const details={
  plan9:{apply:['Join their email list','https://hadassahfoundation.org/get-our-emails/'],more:[['When to apply','https://hadassahfoundation.org/2026-grantmaking-information/']],contact:'Email list only for now',
   gives:'In 2026: $120,000 over three years, or $20,000 for newer groups with budgets of $500,000 or less.',funds:'Jewish women’s and girls’ leadership. Usually not direct services.',who:'The $120,000 awards needed a budget between $250,000 and $5 million.',
   send:['Nothing yet'],steps:['Join the email list so you hear when 2027 opens.'],watch:'2027 dates are not posted. This is a long shot.'}
+};
+// What each funder really approved, from award lists and public records read December 30, 2026.
+// typical = short line for the table. awards = [who, amount, what for]. lesson = what it means for our request.
+const past={
+ plan0:{typical:'Paid per meal, no set award',text:'This is not a contest. A program that qualifies gets paid for each meal. The State’s list shows 608 after-school sites in Brooklyn, about 40 of them yeshivas or Jewish groups.',
+  awards:[['Beth Chana Boys School and Girls School','','Brooklyn after-school meal sites'],['Yeshiva Kehilath Yakov','','Brooklyn after-school meal site'],['Hebrew Educational Society of Brooklyn','','Brooklyn after-school meal site']],
+  lesson:'Kosher programs do get in. What decides it is the local public school’s free-meal rate and good daily meal records.',from:[['State meal site list','https://health.data.ny.gov/Health/Child-and-Adult-Care-Food-Program-Participation/dmn7-mpa8']]},
+ plan1:{typical:'Usually $60,000 to $135,000',text:'In 2023, the newest list they post, they made about 320 awards. The middle one was $100,000. Only 10 were $25,000 or less.',
+  awards:[['At the Table','$75,000','Tutoring'],['Girls Inc. of New York City','$75,000','Teen leadership groups'],['After-School All-Stars','$60,000','After-school and summer programs']],
+  lesson:'Our $25,000 goal is low for them. Asking for $50,000 for tutoring and mentoring would be normal, if the program budget supports it. Most awards last one year, and after three years groups usually take a break.',from:[['2023 awards (PDF)','https://www.thepinkertonfoundation.org/wp-content/uploads/2024/01/2023-Grants-PDF-Download.pdf'],['Their questions and answers','https://www.thepinkertonfoundation.org/grants-authorized']]},
+ plan2:{typical:'Usually $15,000 to $30,000',text:'The Assembly’s 2025 list for human services groups has about 240 awards. The middle one was $25,000 and the smallest was $10,000. We did not find a Senate list.',
+  awards:[['Mentors Inspiring Boys & Girls','$40,000','Named on the 2025 list'],['Jewish Community Council of Canarsie','$30,000','Named on the 2025 list'],['Quest Youth Organization','$15,000','Named on the 2025 list']],
+  lesson:'Our $10,000 goal is the smallest amount they gave. Asking for $25,000 is reasonable. The list does not say what each award was for.',from:[['2025 Assembly list (PDF)','https://nyla.memberclicks.net/assets/ADVOCACY/Legislative-Initiatives/LegislativeInitiaives25/2025%20Itemized%20List%20of%20Grantees%20-%20Assembly.PDF']]},
+ plan3:{typical:'Close matches: $20,000 to $67,000',text:'Their 2024–25 book lists every award. The closest matches were teen support and mental health.',
+  awards:[['Jewish Orthodox Women’s Medical Association','$40,000','Support groups for Orthodox teens'],['Ohel Children’s Home and Family Services','$67,136','School support helpline and services'],['Hebrew Educational Society of Brooklyn','$20,000','Circles of support for teens']],
+  lesson:'Lead with emotional support for teens, not only dinner and homework. Our $20,000 goal fits. An introduction from a group they fund matters.',from:[['2024–25 awards book (PDF)','https://www.ujafedny.org/api/v2/assets/Grants-Book-2025.pdf']]},
+ plan4:{typical:'Usually $5,000 to $10,000',text:'For the year that began July 2026, the middle youth award was $5,000 out of about 840. Some were much bigger.',
+  awards:[['Together We Are','$50,000','Food for families, mentoring teens at risk and summer programs'],['Yeshivath Kehilath Yakov','$25,000','Extra learning and activities after school'],['Sephardic Community Youth Center','$8,000','Youth programs'],['Cong Lelameid','$5,000','Support for boys 8 to 20 with troubled backgrounds']],
+  lesson:'This is the closest match to what we do. Our $10,000 goal is realistic, but a first award may be $5,000. Meet the Council member before applying. You can ask more than one.',from:[['2027 awards (PDF)','https://council.nyc.gov/budget/wp-content/uploads/sites/54/2026/08/Fiscal-2027-Schedule-C-Final.pdf']]},
+ plan5:{typical:'$25,000 each, six groups in 2026',text:'Every winner fixed one clear problem in a program it already runs. Most trained staff or added structure.',
+  awards:[['JQY','$25,000','Better phone support line and structured groups for Jewish teens'],['Building Beats','$25,000','Turned informal mentoring into matched one-on-one mentoring'],['The Sylvia Center','$25,000','Monthly training for its teachers']],
+  lesson:'Do not ask for more tutors, more children or running costs. They do not pay for those. Ask to train mentors and match each child with one, and say how you will measure it.',from:[['2026 winners','https://wtgrantfoundation.org/six-new-york-city-nonprofits-awarded-youth-service-improvement-grants-2026']]},
+ plan6:{typical:'$250,000 or $500,000 a year',text:'Eight groups have won, four in 2025 and four in 2026. New places got $500,000 a year for five years. Existing programs adding services got $250,000 a year.',
+  awards:[['Friends of the CanTeen','$250,000 a year','Existing teen center in Cicero'],['Police Activities League of Massena','$250,000 a year','Adding to an existing program'],['AIDS Center of Queens County','$500,000 a year','New site in Queens']],
+  lesson:'The first round did include New York City, so it could return. Winners run drop-in places led by young people. We would need that.',from:[['2025 winners','https://www.governor.ny.gov/news/governor-hochul-announces-75-million-awarded-establish-youth-safe-spaces'],['2026 winners','https://content.govdelivery.com/accounts/NYOMH/bulletins/42c2a05']]},
+ plan7:{typical:'Usually $60,000 to $130,000',text:'Their 2026 list has 157 awards. The middle one was $85,000. Most went to teen programs for school success, college or jobs.',
+  awards:[['Bank Street College of Education','$90,000','Out-of-school programs'],['Harlem Children’s Zone','$200,000','After-school programs'],['Grand St. Settlement','$50,000','Youth programs from kindergarten up']],
+  lesson:'We did not see a Jewish group on the 2026 list, and they stress high school and later. This is a harder one. Lead with the teens’ school results.',from:[['Their awards','https://charleshaydenfoundation.org/current-grants/']]},
+ plan8:{typical:'Amounts are not public on their site',text:'They gave $481,276 in total in 2024. Their site names some partners but no amounts.',
+  awards:[['Girl Vow','','Named as a partner'],['Beat the Streets','','Girls’ wrestling'],['St. Catharine Academy','','Girls’ flag football']],
+  lesson:'Ask for one named girls’ program with its own budget. Ask Peggy King what a first award usually is. They fund the same program three times at most.',from:[['Their partners','https://patrinafoundation.org/grants-awarded'],['Their tax filings','https://projects.propublica.org/nonprofits/organizations/113035018']]},
+ plan9:{typical:'$20,000 or $120,000, very few',text:'In 2026 they planned only three American awards of $120,000 and three of $20,000.',
+  awards:[['Moving Traditions','','Well-being and leadership for Jewish teens'],['Kamochah','','Belonging for Black Orthodox Jews'],['I Was Supposed to Have a Baby','','Support for Jewish families']],
+  lesson:'They back women’s and girls’ leadership, not dinners or homework help. Only try this with a girls’ leadership program.',from:[['Their awards','https://hadassahfoundation.org/grantmaking/grantee-organizations/']]}
 };
 // Official pages only. Each one opens the funder's own list or form.
 const places=[
@@ -570,6 +615,25 @@ const places=[
  ['Brooklyn','Brooklyn Org small awards','Up to $10,000, only for groups with budgets under $100,000. Next deadline May 31, 2027.','https://brooklyn.org/microgrants/'],
  ['Girls','New York Women’s Foundation','Closed now. Sign up to hear when the next one opens.','https://forms.office.com/pages/responsepage.aspx?id=YWE5lJguFkG1lBZ3ggY1y222_QK7yxJKlqwXqGYi8_FUQ044MUVPRkZHSTEzN0VPVTUzNEQ2SEk5Ui4u']
 ];
+// Free and low-cost offers for charities, read on each provider's own page December 30, 2026.
+// [id, group, name, price, what it is, rule to check, link]. "Not for us" items are listed so nobody loses time on them.
+const perks=[
+ ['tax','Do first','No sales tax in New York','Free','Stop paying sales tax on things the house buys.','You need the State’s own certificate. The federal tax letter alone is not enough.','https://tax.ny.gov/bus/st/exempt.htm'],
+ ['google','Do first','Google for Nonprofits','Free','Email, shared files and calendars, plus up to $10,000 a month in Google search ads.','Needs 501(c)(3). Schools cannot join. Review takes about 2 to 14 business days.','https://www.google.com/nonprofits/'],
+ ['zeffy','Do first','Zeffy','Free','Collect donations and sell event tickets with no fees. Donors may leave Zeffy a tip.','Use one donation site, so the records stay in one place.','https://www.zeffy.com/'],
+ ['microsoft','Office','Microsoft 365','Free basic plan','Web versions of Word, Excel and Outlook for up to 300 people. The desktop version is $5.50 a person each month.','You must agree to their rule against discrimination. Read it first. Pick Google or Microsoft, not both.','https://www.microsoft.com/en-us/nonprofits/offers-for-nonprofits'],
+ ['quickbooks','Office','QuickBooks through TechSoup','$80 a year','Bookkeeping online for five users.','One per organization, ever. It must be a new account, not one you already pay for.','https://page.techsoup.org/intuit-quickbooks-online-nonprofits'],
+ ['canva','Office','Canva','Free','Make flyers, invitations and reports. Free for up to 50 people.','Needs 501(c)(3). Schools cannot use this one.','https://www.canva.com/canva-for-nonprofits/'],
+ ['books','For the children','First Book','Free and low cost','New books, school supplies and learning games.','At least 70% of the children must come from low-income families. Faith-based groups can join.','https://firstbook.org/us/marketplace/register'],
+ ['good360','For the children','Good360','Low cost','Donated clothing, toys, furniture and household goods. You pay a fee for handling and shipping.','Faith-based groups can join. Check that any food is kosher.','https://help.good360.org/2837/kb/article/132062'],
+ ['arts','For the children','Materials for the Arts','Free','Art supplies, fabric and paper from the City’s warehouse in Queens.','Made for groups that run arts programs. Ask if our art activities count.','https://www.nyc.gov/content/mfta/pages/'],
+ ['experts','Expert help','Taproot','Free','Volunteers who help with marketing, planning, money and technology.','Open to nonprofit staff, volunteers and board members.','https://taprootfoundation.org/nonprofits/'],
+ ['legal','Expert help','Lawyers Alliance for New York','$475 to start','Lawyers for contracts, leases, staff and nonprofit rules. The rest is free or low cost.','Must serve low-income people or communities in New York City.','https://lawyersalliance.org/becoming-a-client'],
+ ['property','Building and mail','New York City property tax','Free to apply','No property tax, or less of it, on a building used for the program.','Only if the house owns the building. If you already have it, renew by January 5 every year.','https://www.nyc.gov/site/nfp/index.page'],
+ ['mail','Building and mail','Nonprofit postage','Lower rate','Cheaper stamps for large mailings, such as a yearly appeal.','Needs post office approval on Form 3624. Not worth it for a few letters.','https://pe.usps.com/text/pub417/welcome.htm']
+];
+const perkNo=[['Slack','Its charity discount leaves out religious organizations.','https://slack.com/help/articles/204368833-Slack-for-Nonprofits'],['City Harvest food','Partners must already run a food pantry or soup kitchen serving 2,000 people a month.','https://www.cityharvest.org/agency/']];
+const perkStages=['Not started','Applied','We have it','Not for us'];
 // Plain sentences about the program, from Preparation. Used by every email and letter.
 function serve(p,who){
  const use=divisions.filter(k=>p[k].kids&&(!who||who==='both'||who===k));
@@ -714,6 +778,7 @@ function validate(s){
  if(s.v>=3){
   check(Array.isArray(s.tasks)&&s.tasks.length<=2000&&s.tasks.every(t=>/^[a-zA-Z0-9_-]{1,100}$/.test(t.id)&&str(t.title,120)&&t.title.trim()&&dateOK(t.date)&&flag(t.done))&&new Set(s.tasks.map(t=>t.id)).size===s.tasks.length,'Check the reminder.');
   check(Array.isArray(s.papers)&&s.papers.length===docs.length&&s.papers.every(p=>str(p.where,160)&&(p.until===''||dateOK(p.until))),'Check the paper details.');
+  check(s.perks===undefined||(s.perks&&typeof s.perks==='object'&&!Array.isArray(s.perks)&&Object.entries(s.perks).every(([k,v])=>perks.some(p=>p[0]===k)&&perkStages.includes(v))),'Check the savings list.');
   check(s.summary&&opt(s.summary.sender,160)&&str(s.summary.about,700)&&str(s.summary.need,500)&&str(s.summary.contact,200)&&flag(s.summary.cost),'Check the summary text.')
  }
  check(s.answers.length===questions.length&&s.answers.every(a=>str(a,800))&&s.checks.length===docs.length&&s.checks.every(flag),'Check questionnaire.');
@@ -746,7 +811,7 @@ function outbox(s,today,org,sent){
  return queue
 }
 function viewerState(state){return {gifts:[],rows:state.rows.map(({date,amount,category,kind,fund,div},i)=>({id:String(i),date,category,kind,fund,amount,...(div?{div}:{}),name:'Ledger entry'})),budgets:state.budgets,cash:state.cash}}
-return {checked,details,places,serve,letter,contactWays,day,paperState,needs,lacking,clean,lastContact,deadlines,calendar,rate,divisions,estimate,average,prepare,upgrade,fit,group,terms,pickFederal,parsePeople,relation,letters,viewerState,outbox,seeds,questions,docs,stages,initial,validate,balance,status,message,hold,emailOK,dateOK}
+return {perks,perkNo,perkStages,checked,details,past,places,serve,letter,contactWays,day,paperState,needs,lacking,clean,lastContact,deadlines,calendar,rate,divisions,estimate,average,prepare,upgrade,fit,group,terms,pickFederal,parsePeople,relation,letters,viewerState,outbox,seeds,questions,docs,stages,initial,validate,balance,status,message,hold,emailOK,dateOK}
 })();
 if(typeof module!=='undefined')module.exports=Program;
 </script><script>(()=>{
@@ -824,10 +889,10 @@ async function update(fn,msg='Saved'){
 }
 const change=(k,r)=>{const prev=month;if(r.date)month=r.date.slice(0,7);else if(k==='attendance')month=r.id.slice(0,7);return update(s=>{let i=s[k].findIndex(x=>x.id===r.id);if(i<0)s[k].push(r);else s[k][i]=r}).catch(err=>{month=prev;throw err})};
 function navigate(p){page=p;offset=0;filter=kind='';draw();window.scrollTo(0,0)}
-const names={Home:'Home',Deadlines:'All dates',Summary:'Summary',Overview:'Money',Transactions:'Transactions',Budget:'Budget',Forecast:'Forecast',Report:'Board report',Donations:'Gifts',Contacts:'Donors',Pledges:'Pledges',Grants:'Funding',Readiness:'Preparation',Find:'Find more',Email:'Email',Settings:'Setup'};
+const names={Home:'Home',Deadlines:'All dates',Summary:'Summary',Overview:'Money',Transactions:'Transactions',Budget:'Budget',Forecast:'Forecast',Report:'Board report',Donations:'Gifts',Contacts:'Donors',Pledges:'Pledges',Grants:'Funding',Readiness:'Preparation',Find:'Find more',Savings:'Savings',Email:'Email',Settings:'Setup'};
 // Four sections. Every page belongs to one of them, except Setup.
 const money=[['Overview','Overview'],['Transactions','Transactions'],['Budget','Budget'],['Forecast','Forecast'],['Report','Board report']];
-const sections=()=>editor()?{Home:[['Home','This week'],['Deadlines','All dates']],Grants:[['Grants','My list'],['Readiness','Preparation'],['Find','Find more'],['Summary','Summary']],Contacts:[['Contacts','People'],['Pledges','Pledges'],['Donations','Gifts'],['Email','Email']],Overview:money}:{Overview:money};
+const sections=()=>editor()?{Home:[['Home','This week'],['Deadlines','All dates']],Grants:[['Grants','My list'],['Readiness','Preparation'],['Find','Find more'],['Savings','Savings'],['Summary','Summary']],Contacts:[['Contacts','People'],['Pledges','Pledges'],['Donations','Gifts'],['Email','Email']],Overview:money}:{Overview:money};
 const section=()=>Object.keys(sections()).find(k=>sections()[k].some(([p])=>p===page));
 const subtabs=()=>{const list=sections()[section()];return list?`<nav class="subtabs" aria-label="${names[section()]}">${list.map(([p,t])=>`<button type="button" data-act="go" data-val="${p}" class="${p===page?'active':''}">${t}</button>`).join('')}</nav>`:''};
 const logo=(c='')=>meta.org==='The Yellow House'&&window.HOUSE_LOGO?`<img class="logo ${c}" src="${window.HOUSE_LOGO}" alt="The Yellow House logo">`:'';
@@ -1068,7 +1133,7 @@ function grants(){
  const now_=today(),gs=state.grants.filter(g=>div==='total'||(g.who||'both')==='both'||g.who===div),target=state.grants.filter(g=>['plan0','plan2','plan4'].includes(g.id));
  const row=g=>{const [f,why]=P.fit(g,state.profile),miss=P.lacking(state,g,now_);
   return [`<b>${esc(g.name)}</b><br><small>${divName[g.who||'both']}</small><br>${official(g)}`,
-   g.ask?'<span class="nowrap">'+usd(g.ask)+'</span>'+(g.auto?'<br><small>Updates by itself</small>':''):'Not stated',
+   (g.ask?'<span class="nowrap">'+usd(g.ask)+'</span>'+(g.auto?'<br><small>Updates by itself</small>':''):'Not stated')+(P.past[g.id]?'<br><small>'+esc(P.past[g.id].typical)+'</small>':''),
    tag(f,f==='Fits'?'ok':f==='Check'?'warn':'')+'<br><small>'+esc(why)+'</small>',
    tag(g.stage,g.stage==='Awarded'?'ok':'')+(g.due?'<br><small>Due '+when(g.due)+'</small>':'')+(g.emailed?'<br><small>Emailed '+when(g.emailed)+'</small>':''),
    miss.length?go(miss.length+' missing','Readiness','link')+'<br><small>'+miss.map(i=>esc(P.docs[i])).join(', ')+'</small>':P.needs(g).length?tag('Ready','ok'):'None',
@@ -1079,15 +1144,28 @@ function grants(){
  (target.length?info('<b>First-year goal · '+usd(F.sum(target,'ask'))+'</b> &nbsp; '+target.map(g=>esc(g.name)+' '+usd(g.ask)).join(' + ')+'. These are goals, not promised money.'):'')+
  info('Nothing is sent automatically. Keep religious activities out of public funding requests.')
 }
+function savings(){
+ const at=id=>state.perks?.[id]||'Not started',done=P.perks.filter(p=>at(p[0])==='We have it').length;
+ return top('Savings','Free and low-cost things for charities.')+
+ info('<b>Get these ready first:</b> the federal 501(c)(3) letter, the tax ID number and a work email. Almost every one asks for them.')+
+ stack(...[...new Set(P.perks.map(p=>p[1]))].map((group,i)=>card(group,`<div class="perks">${P.perks.filter(p=>p[1]===group).map(([id,,name,price,what,rule,url])=>`<div class="perk"><div class="perkhead"><b>${esc(name)}</b>${tag(price,'ok')}</div><p>${esc(what)}</p><small><b>Check:</b> ${esc(rule)}</small><div class="actions"><a class="visit" href="${esc(url)}" rel="noreferrer" target="_blank">Open their page ↗</a>${btn('Status: '+at(id),'perk','',id)}</div></div>`).join('')}</div>`,i?'':tag(done+' of '+P.perks.length+' in place'))),
+ card('Skip these for now',P.perkNo.map(([n,why,u])=>`<div class="line"><div class="grow"><b>${esc(n)}</b><br><small>${esc(why)}</small></div><a href="${esc(u)}" rel="noreferrer" target="_blank">Rule ↗</a></div>`).join('')))+
+ info('Prices and rules were read on '+when(P.checked)+'. They can change. Each company makes the final decision.')
+}
+function perk(id){
+ const p=P.perks.find(p=>p[0]===id);if(!p)return;
+ modal(esc(p[2]),pick('Where are we with this?','stage',P.perkStages.map(s=>[s,s]),state.perks?.[id]||'Not started'),d=>update(s=>{s.perks={...s.perks,[id]:d.stage}}),'Save')
+}
 function detail(id){
  const g=state.grants.find(g=>g.id===id);if(!g)return;
- const d=P.details[id],[f,why]=P.fit(g,state.profile),part=(t,v)=>v?`<div><b>${t}</b><p>${v}</p></div>`:'',list=(t,a,o='ul')=>a?.length?`<div><b>${t}</b><${o}>${a.map(x=>'<li>'+esc(x)+'</li>').join('')}</${o}></div>`:'';
+ const d=P.details[id],h=P.past[id],links=a=>a.map(([t,u])=>`<a href="${esc(u)}" rel="noreferrer" target="_blank">${esc(t)} ↗</a>`).join('<br>'),[f,why]=P.fit(g,state.profile),part=(t,v)=>v?`<div><b>${t}</b><p>${v}</p></div>`:'',list=(t,a,o='ul')=>a?.length?`<div><b>${t}</b><${o}>${a.map(x=>'<li>'+esc(x)+'</li>').join('')}</${o}></div>`:'';
  modal(esc(g.name),`<div class="actions">${official(g,'write')}${id==='plan9'||id==='plan6'?'':btn(mailable(g)?'Write the email':'Write the letter','draft','',id)}</div><div class="detail">`+
  part('Does it fit us?',tag(f,f==='Fits'?'ok':f==='Check'?'warn':'')+' '+esc(why))+
+ (h?`<div class="past"><b>What they approved before</b><p>${esc(h.text)}</p><ul>${h.awards.map(([n,a,w])=>`<li><span>${esc(n)}${a?' <b class="nowrap">'+esc(a)+'</b>':''}</span><small>${esc(w)}</small></li>`).join('')}</ul><b>What this means for us</b><p>${esc(h.lesson)}</p>${links(h.from)}</div>`:'')+
  (d?part('How much',esc(d.gives))+part('What it pays for',esc(d.funds))+part('Who can apply',esc(d.who))+list('What to do',d.steps,'ol')+list('What to send',d.send)+part('Good to know',esc(d.watch))+part('Contact',esc(d.contact)+(d.email?'<br>'+esc(d.email):'')):part('Amount',g.ask?usd(g.ask):'Not stated')+part('Contact',esc(g.email||''))+part('Next action',esc(g.next)))+
  part('Dates',[g.opens&&'Opens '+when(g.opens),g.due&&'Last day '+when(g.due)].filter(Boolean).join('<br>'))+
- (d?part('More from the funder',d.more.map(([t,u])=>`<a href="${esc(u)}" rel="noreferrer" target="_blank">${esc(t)} ↗</a>`).join('<br>')):'')+'</div>'+
- (d?'<small>Read on the funder’s own site on '+when(P.checked)+'. Check it again before you apply.</small>':''))
+ (d?part('More from the funder',links(d.more)):'')+'</div>'+
+ (d?'<small>Read on the funder’s site and in public records on '+when(P.checked)+'. Past awards do not promise a new one. Check again before you apply.</small>':''))
 }
 // Grant windows come from the uploaded plan. Only the user enters a verified deadline.
 function grant(id){
@@ -1213,7 +1291,7 @@ function deploy(){
 function draw(){
  if(!editor()&&page==='Home')page='Overview';
  chrome();
- $('body').innerHTML=(offline&&meta.demo?info('<b>Demo.</b> The donors, gifts and finances are made up. The funding list is real. Try anything. Changes disappear when you reload.',true):'')+({Home:home,Overview:overview,Transactions:transactions,Budget:budget,Forecast:forecast,Report:()=>overview(true),Contacts:contacts,Donations:donations,Pledges:pledges,Grants:grants,Readiness:readiness,Find:find,Email:email,Settings:settings,Deadlines:dates,Summary:summary})[page]();
+ $('body').innerHTML=(offline&&meta.demo?info('<b>Demo.</b> The donors, gifts and finances are made up. The funding list is real. Try anything. Changes disappear when you reload.',true):'')+({Home:home,Overview:overview,Transactions:transactions,Budget:budget,Forecast:forecast,Report:()=>overview(true),Contacts:contacts,Donations:donations,Pledges:pledges,Grants:grants,Readiness:readiness,Find:find,Savings:savings,Email:email,Settings:settings,Deadlines:dates,Summary:summary})[page]();
  $('body').querySelector?.('.subtabs .active')?.scrollIntoView({inline:'center',block:'nearest'});
  if(page==='Find')setTimeout(()=>federal(),0)
 }
@@ -1241,7 +1319,7 @@ function exportLedger(){
  download('ledger.csv',[keys.join(',').replace(/div$/,'division'),...state.rows.map(r=>keys.map(k=>k==='amount'?(r.amount/100).toFixed(2):quote(k==='div'?r.div||'shared':r[k])).join(','))].join('\r\n'))
  },'Export CSV')
 }
-const actions={div:v=>{div=v;offset=0;draw()},numbers,people:addPeople,federal:()=>federal(true),keep,copyMail,giftMonth:m=>{month=m;filter='pending';offset=0;draw()},exportLedger,analyze,go:navigate,paper,award,contactLog,task,summaryText,calendar:calendarFile,close:()=>$('modal').close(),print:()=>window.print(),entry,limit,balances,person,gift,pledge,preview,grant,detail,draft,questions,attendance,deploy,refresh,review,
+const actions={div:v=>{div=v;offset=0;draw()},numbers,people:addPeople,federal:()=>federal(true),keep,copyMail,giftMonth:m=>{month=m;filter='pending';offset=0;draw()},exportLedger,analyze,go:navigate,paper,award,contactLog,task,summaryText,calendar:calendarFile,close:()=>$('modal').close(),print:()=>window.print(),entry,limit,balances,person,gift,pledge,preview,grant,perk,detail,draft,questions,attendance,deploy,refresh,review,
  reset:()=>{scenario={};draw()},prev:()=>{offset-=40;draw()},next:()=>{offset+=40;draw()},blank:()=>resetDemo(false),sample:()=>resetDemo(true),
  template:()=>download('ledger-template.csv','id,date,name,category,kind,fund,amount,division\nEXAMPLE1,2026-12-01,Office supplies,Administration,expense,general,-25.99,shared\nEXAMPLE2,2026-12-02,Foundation deposit,Funding,income,restricted,200.00,girls\n'),
  connect:async()=>{location.href=(await api('connect',{})).url},
