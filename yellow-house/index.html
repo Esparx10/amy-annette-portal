@@ -224,6 +224,7 @@ legend{font-weight:700;padding:0 6px;font-size:15px}
 .actions.all{margin-top:14px}
 #body>.card{margin-bottom:18px}
 dialog textarea{min-height:180px}
+dialog textarea[name=letter]{min-height:300px}
 .card>p+.table,.card>p+div{margin-top:12px}
 .nowrap{white-space:nowrap}
 .card>.stack{margin:0}
@@ -231,6 +232,12 @@ dialog textarea{min-height:180px}
 @media(max-width:640px){.seg{display:flex}.seg button{flex:1;min-width:0}.subtabs button{flex:1;padding:10px 4px;font-size:14px}.trio{gap:8px}.trio div{padding:12px;min-width:0;flex-direction:column;gap:4px}.searches{grid-template-columns:minmax(0,1fr)}.write{min-height:44px}}
 @media print{.seg,.subtabs{display:none}}
 
+.detail{display:grid;gap:14px}
+.detail p{margin-top:2px;color:var(--ink)}
+.detail ul,.detail ol{margin:4px 0 0;padding-left:20px;line-height:1.6}
+.detail a{display:inline-block;padding:3px 0}
+dialog:has(.detail){width:min(640px,94vw)}
+.searches a small:first-child{color:var(--muted);font-weight:600}
 .setup{min-height:34px;padding:6px 12px}
 .setup.active{background:var(--sun)}
 .today{text-align:center}
@@ -253,7 +260,7 @@ dialog textarea{min-height:180px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;font-size:15px}
 .facts b{display:block}
 .sheet footer{border-top:1px solid var(--line);padding-top:14px;font-weight:600}
-@media(max-width:640px){.hero{flex-wrap:wrap}.today{width:100%}.today button{width:100%}.subtabs button{flex:1 0 auto;padding:10px 12px}.date{min-width:56px;font-size:13px}.sheet{padding:20px}.sheet h2{font-size:25px}.sheet .lead{font-size:16px}td[data-l="Name"]{display:block;text-align:left}td[data-l="Name"]::before{display:none}td[data-l="Papers"] .link{min-height:0}td .link{margin-right:0}}
+@media(max-width:640px){dialog:has(.detail){width:100vw}.hero{flex-wrap:wrap}.today{width:100%}.today button{width:100%}.subtabs button{flex:1 0 auto;padding:10px 12px}.date{min-width:56px;font-size:13px}.sheet{padding:20px}.sheet h2{font-size:25px}.sheet .lead{font-size:16px}td[data-l="Name"]{display:block;text-align:left}td[data-l="Name"]::before{display:none}td[data-l="Papers"] .link{min-height:0}td .link{margin-right:0}}
 @media print{.info,.screen{display:none!important}.sheet{border:0;padding:0;max-width:none}.sheet header{display:flex!important}.row.top:has(~.sheet){display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 #tabs{display:none}
@@ -418,7 +425,7 @@ const Finance=(()=>{
      let m=shift('2026-01',i),add=(day,name,category,kind,amount,fund='general',div='shared')=>s.rows.push({div,id:'S'+s.rows.length,date:m+'-'+String(day).padStart(2,'0'),name,category,kind,amount:amount*100,fund});
      let rev=[33500,39000,30200,42800,38000,49300,36800,43200,35500,52400,44000,47500][i];
      let spend=[29500,31000,34500,33100,35700,36900,35000,37000,38200,39000,38000,39200][i];
-     add(4,'Community foundation','Grants','income',9500,'restricted','boys');
+     add(4,'Community foundation','Funding','income',9500,'restricted','boys');
      add(17,'Monthly supporters','Donations','income',rev-19500);
      add(23,'Giving campaign','Donations','income',10000,'general','girls');
      let costs=i===11?[18000,9500,4800,2700,2200,2000]:[Math.round(spend*.46),9000,3900,2600,1750,spend-Math.round(spend*.46)-17250];
@@ -459,7 +466,7 @@ const questions=[
  'Average daily and annual attendance','Age range','Operating days and hours','Any overnight stays under age 18? How often?',
  'Schools represented and gaps in enrollment','Who is eligible to attend?','Meals served and frequency','Kosher kitchen and supervision',
  'Referral sources','Therapists, mentors and volunteers','Annual operating costs','Three largest costs','Building ownership or lease end',
- 'Latest CPA review or audit','State charity filing status','Grant registrations and past awards','Current software','Staff contact for applications',
+ 'Latest CPA review or audit','State charity filing status','Funding registrations and past awards','Current software','Staff contact for applications',
  'Use of an additional $10,000','One measurable program outcome','Other context'
 ];
 const docs=['Legal and tax documents','State filings','Reviewed financial statements','Program budget','Attendance and meal counts','Menu and supervision','Leadership approval'];
@@ -518,11 +525,81 @@ function prepare(s){
  if(g&&g.auto&&e.amount&&['Research','Preparing'].includes(g.stage))g.ask=Math.round(e.amount/100)*100;
  return s
 }
+// Read on each funder's own site on December 30, 2026. "email" is only set when the funder publishes one for questions like these.
+const checked='2026-12-30';
+const details={
+ plan0:{apply:['Check if you qualify','https://forms.ny.gov/s3/cacfp'],more:[['Program page','https://www.health.ny.gov/prevention/nutrition/cacfp/apply.htm']],email:'cacfp@health.ny.gov',contact:'State meal program, 1-800-942-3858',needs:[0,4,5],
+  gives:'A set payment for every supper and snack served. Your estimate comes from Preparation.',funds:'Healthy suppers and snacks for children 18 and under after school, during the school year.',who:'After-school programs near a public school where at least half the students get free or reduced-price meals. There must also be homework help or activities.',
+  send:['The short online eligibility form first','Then the application the State gives you'],steps:['Fill in the eligibility form. There is one choice for children under 13 and another for teens 13 to 19.','Email the State to confirm the address qualifies.','Send the application. You reapply every year.'],watch:'Open all year. Competitive sports programs do not qualify, and meals are not paid in summer.'},
+ plan1:{apply:['Apply here','https://pinkerton.fluxx.io'],more:[['Their guidelines','https://www.thepinkertonfoundation.org/grant-guidelines']],contact:'Questions go to your program officer after you register',needs:[3],
+  gives:'They do not state an amount. $25,000 is our goal.',funds:'New York City youth programs.',who:'Nonprofits whose work matches the foundation’s “What We Believe” page.',
+  send:['A short letter of inquiry','The organization’s budget','The program budget','A list of board members'],steps:['Register on their portal. A user name comes by email within two business days.','Paste in the letter and upload the budgets and board list.'],watch:'Letters are welcome at any time. They do not pay for religious education.'},
+ plan2:{apply:['Contact the Assembly office','https://nyassembly.gov/mem/Michael-Novakhov/contact/'],more:[['Contact the Senate office','https://www.nysenate.gov/senators/sam-sutton/contact'],['Check your senator by address','https://www.nysenate.gov/find-my-senator']],email:'novakhovm@nyassembly.gov',contact:'Assembly District 45: 718-743-4078. Senate District 22: 718-253-2015, sutton@nysenate.gov.',
+  gives:'No set amount. $10,000 is our goal.',funds:'Local community needs, through the State budget.',who:'Nonprofits serving the lawmaker’s district.',
+  send:['A short email asking for a meeting','The one-page summary'],steps:['Email the Assembly office. Then send the same email to the Senate office.','Ask how and when their office takes funding requests.','Meet, and bring the one-page summary.'],watch:'Offices can change hands on January 1. Check the names first. State money also needs State prequalification.'},
+ plan3:{apply:['Start the Letter of Intent','https://ujanet.ujafedny.org/s/letter-of-intent'],more:[['See what is open now','https://ujanet.ujafedny.org/s/'],['How their process works','https://www.ujafedny.org/api/v2/assets/Grants-Process-101.pdf']],contact:'Website help: UJANetSupport@ujafedny.org, 212-584-3344',
+  gives:'They do not state an amount. $20,000 is our goal.',funds:'Jewish community needs in New York, through specific openings.',who:'New groups start with a Letter of Intent. UJA then invites some to apply.',
+  send:['The Letter of Intent form'],steps:['Open the Letter of Intent and paste in our words.','Ask a partner that UJA already funds for an introduction.'],watch:'On December 30 the only opening with a future date was about teaching the Megillah, due January 22. Our letter introduces the house for later openings.'},
+ plan4:{apply:['Go to the application page','https://council.nyc.gov/budget/fy2027-discretionary-funding-expense-application-filing-period/'],more:[['Council budget page','https://council.nyc.gov/budget/'],['Council members’ budget contacts (last cycle)','https://council.nyc.gov/budget/wp-content/uploads/sites/54/2026/02/FY27-CM-Budget-Contacts-and-Forms-for-CBO-City-Council-02.20.2026.pdf']],email:'discretionary@council.nyc.gov',contact:'Council discretionary funding team',
+  gives:'No set amount. $10,000 is our goal.',funds:'Local nonprofits chosen by Council members.',who:'Not-for-profit community groups that file a Council application on time.',
+  send:['The Council application','Any extra form your Council member asks for'],steps:['Email now to ask for the new opening date.','Call your Council member’s budget contact in January.','File before the deadline. Late applications are not accepted.'],watch:'The page still shows last year’s round, January 5 to February 18, 2026. The new dates were not posted yet.'},
+ plan5:{apply:['Log in or register to apply','https://wtg.smartsimple.com/s_Login.jsp'],more:[['Program page','https://wtgrantfoundation.org/funding/youth-service-improvement-grants'],['Last year’s guide (PDF)','https://wtgrantfoundation.org/wp-content/uploads/2026/01/2026-Application-Guide-YSIG.pdf']],email:'info@wtgrantfdn.org',contact:'W.T. Grant Foundation',needs:[2,3],
+  gives:'$25,000 for one year, starting September 1.',funds:'Making an existing youth program better. It does not start new programs.',who:'New York City nonprofits whose staff work directly with youth, with a yearly budget between $250,000 and $5 million.',
+  send:['Background, one page','Program and improvement plan, up to six pages','Project budget and reasons for it','Organization budget','Audited or certified financial statements','IRS Form 990, or why you are exempt'],steps:['Pick one thing to improve, such as homework help.','Get the financial statements ready now.','Apply online when it opens in January.'],watch:'A religious group covered by a parent organization’s tax letter should send that letter.'},
+ plan6:{apply:['See the State’s open funding','https://omh.ny.gov/omhweb/rfp/'],more:[['Last round’s rules (PDF)','https://omh.ny.gov/omhweb/rfp/2026/yssp3/youth_safe_spaces.pdf']],contact:'Use the contact named in the next notice',
+  gives:'Our goal is $250,000. Check the next notice for the real amount.',funds:'Safe places and emotional support for ages 12 to 24.',who:'The last round left out New York City.',
+  send:['Nothing yet'],steps:['Finish State prequalification so the house is ready.','Check the State page each month.'],watch:'Closed September 17, 2026.'},
+ plan7:{apply:['Start the letter','https://bbgm-apply.yourcausegrants.com/apply/programs/629d526e-1f4a-4787-aa0e-741cc5c9ff59'],more:[['Eligibility form and steps','https://charleshaydenfoundation.org/submit-inquiry-form/'],['Their guidelines','https://charleshaydenfoundation.org/guidelines/']],contact:'Portal only. They do not take calls about funding.',needs:[3],
+  gives:'They do not state an amount.',funds:'Programs that help young people ages 5 to 18 succeed in New York City.',who:'New groups, or groups not funded in the last three years. Religious groups may be considered for programs that serve the broader community.',
+  send:['Description of the project','This year’s organization budget','The project budget'],steps:['Fill in the eligibility form first.','If it says yes, paste in our letter.'],watch:'August through March only. Religious activities are not paid for. If only Jewish children can come, this may not fit.'},
+ plan8:{apply:['Register to apply','https://patrinafoundation.org/grantees/application-form'],more:[['Program page','https://patrinafoundation.org/grantees/grantees-overview'],['What to send (PDF)','https://patrinafoundation.org/assets/images/FIRSTTIME.pdf']],email:'peggyking@patrinafoundation.org',contact:'Peggy King',needs:[0,2,3],
+  gives:'They do not state an amount. You name it in the proposal.',funds:'Programs and pilots that build girls’ school, life and leadership skills.',who:'Smaller New York area nonprofits with a 501(c)(3) letter. They call these “female-centric organizations”, so ask whether a girls’ division counts.',
+  send:['Cover sheet on letterhead','Proposal, up to three pages','This year’s and last year’s budgets side by side','Two years of financial statements','IRS 501(c)(3) letter'],steps:['Email Peggy King now for a Registration Key. New groups cannot register without one.','Register when it opens January 15.','Upload everything as PDFs by March 15.'],watch:'You can apply once a year.'},
+ plan9:{apply:['Join their email list','https://hadassahfoundation.org/get-our-emails/'],more:[['When to apply','https://hadassahfoundation.org/2026-grantmaking-information/']],contact:'Email list only for now',
+  gives:'In 2026: $120,000 over three years, or $20,000 for newer groups with budgets of $500,000 or less.',funds:'Jewish women’s and girls’ leadership. Usually not direct services.',who:'The $120,000 awards needed a budget between $250,000 and $5 million.',
+  send:['Nothing yet'],steps:['Join the email list so you hear when 2027 opens.'],watch:'2027 dates are not posted. This is a long shot.'}
+};
+// Official pages only. Each one opens the funder's own list or form.
+const places=[
+ ['NY State','Get approved to apply','Required before any State application. Review takes 5 to 10 business days or more.','https://grantsmanagement.ny.gov/get-prequalified'],
+ ['NY State','Children and family funding','The State’s own list of open funding for children and youth.','https://ocfs.ny.gov/main/contracts/funding/'],
+ ['NY State','Mental health funding','Youth Safe Spaces would show up here.','https://omh.ny.gov/omhweb/rfp/'],
+ ['New York City','City Council application','Opens in the new year. Dates are posted here.','https://council.nyc.gov/budget/'],
+ ['Jewish','UJA openings','See what is open, then send a Letter of Intent.','https://ujanet.ujafedny.org/s/'],
+ ['Brooklyn','Brooklyn Org general funding','Open all year. Next decision deadline April 15, 2027. They focus on racial justice.','https://brooklyn.org/bko-funding/'],
+ ['Brooklyn','Brooklyn Org small awards','Up to $10,000, only for groups with budgets under $100,000. Next deadline May 31, 2027.','https://brooklyn.org/microgrants/'],
+ ['Girls','New York Women’s Foundation','Closed now. Sign up to hear when the next one opens.','https://forms.office.com/pages/responsepage.aspx?id=YWE5lJguFkG1lBZ3ggY1y222_QK7yxJKlqwXqGYi8_FUQ044MUVPRkZHSTEzN0VPVTUzNEQ2SEk5Ui4u']
+];
+// Plain sentences about the program, from Preparation. Used by every email and letter.
+function serve(p,who){
+ const use=divisions.filter(k=>p[k].kids&&(!who||who==='both'||who===k));
+ if(!use.length)return 'We serve [number] children, ages [ages], [days and hours].';
+ return 'We serve about '+use.map(k=>p[k].kids+' '+k+(p[k].max?' (ages '+p[k].min+' to '+p[k].max+')':'')).join(' and ')+' a day. '+use.map(k=>'The '+k+'’ program runs '+(p[k].days?p[k].days+' days a week, '+p[k].weeks+' weeks a year':'[days and weeks]')).join('. ')+'.'
+}
+function letter(s,g,org,about,today){
+ const p=s.profile,serving=serve(p,g.who),usd='$'+Math.round(g.ask/100).toLocaleString('en-US'),result=(s.answers[19]||'').trim(),need=(s.summary.need||'').trim();
+ const amount=g.ask?'We hope to ask for '+usd+'. ':'',food=p.boys.meal||p.girls.meal?(p.boys.snack||p.girls.snack?'a kosher supper and snack':'a kosher supper'):'kosher food';
+ const program=(g.who==='girls'?'girls’':g.who==='boys'?'boys’':'after-school')+' program';
+ const inquiry=focus=>['Request for support: '+org,'Dear '+clean(g.name)+' team,\n\n'+about+'\n\n'+serving+'\n\nWe are asking for '+(g.ask?usd:'[amount]')+' for '+focus+'. '+(need||'[One or two sentences on what the money will pay for.]')+'\n\n'+(result?'What we want to achieve: '+result:'[One result you will measure, such as school attendance or homework finished.]')+'\n\nThank you for considering us. We would be glad to send budgets or arrange a visit.'];
+ const map={
+  plan0:['After-school meals: does our program qualify?','Hello,\n\n'+about+'\n\n'+serving+' We serve '+food+' and would like to join the meal program for after-school programs.\n\nCould you please tell us:\n1. Does our address qualify, based on the local public school?\n2. Which application should we fill in, and how long does approval take?\n3. Is there anything special to know for a kosher kitchen?\n\nThank you for your help.'],
+  plan1:inquiry('mentoring and homework help'),
+  plan2:['Meeting request: after-school program for children in Brooklyn','Hello,\n\n'+about+'\n\n'+serving+'\n\nWe would like to meet with your office and invite you to visit. '+amount+'Could you tell us how and when your office takes funding requests from local nonprofits?\n\nI can send a one-page summary. Thank you for your time.'],
+  plan3:inquiry('dinner, homework help and mentors for Jewish children going through a hard time'),
+  plan4:['Fiscal Year 2028 discretionary funding: opening date','Hello,\n\n'+about+'\n\n'+serving+'\n\nWe plan to apply for Fiscal Year 2028 discretionary funding. Could you please tell us:\n1. When will the application open and close?\n2. Is there anything a new applicant should finish first?\n\nThank you for your help.'],
+  plan5:['Youth Service Improvement: 2027 question','Hello,\n\n'+about+'\n\n'+serving+'\n\nWe are preparing for the 2027 round and would like to improve our homework help and mentoring. Could you please tell us:\n1. When will the application open and close?\n2. Will certified financial statements be accepted if we do not have an audit?\n\nThank you for your help.'],
+  plan7:inquiry('after-school learning and mentoring'),
+  plan8:['Registration Key request: '+org,'Dear Peggy King,\n\n'+about+'\n\n'+serving+'\n\nWe would like to apply when the portal opens on January 15, 2027. Could you please:\n1. Send us a Registration Key?\n2. Tell us whether a girls’ division within a larger nonprofit can apply?\n\nThank you for your help.']
+ };
+ if(g.id==='plan8'&&today>='2027-01-15')map.plan8[1]=map.plan8[1].replace('when the portal opens on January 15, 2027','for the May 2027 review');
+ const [subject,body]=map[g.id]||(g.email?['Question about '+clean(g.name),'Hello,\n\n'+about+'\n\n'+serving+'\n\n'+amount+'Could you please tell us whether our '+program+' can apply, and what the next step is?\n\nThank you for your help.']:inquiry('our '+program));
+ return {subject,body}
+}
 const day=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
 const blankExtras=()=>({tasks:[],papers:docs.map(()=>({where:'',until:''})),summary:{about:'',need:'',contact:'',cost:false}});
 function paperState(s,i,today){const until=s.papers[i].until;return !s.checks[i]?'Missing':until&&until<today?'Expired':until&&until<=day(today,60)?'Expires soon':'Ready'}
 // Usual papers only. Each funder's own list decides, so staff can change it per grant.
-const needs=g=>g.needs||(g.id==='plan0'?[0,4,5]:[0,3]);
+const needs=g=>g.needs||details[g.id]?.needs||[0,3];
 const lacking=(s,g,today)=>needs(g).filter(i=>['Missing','Expired'].includes(paperState(s,i,today)));
 const clean=n=>n.replace(/ \((girls|boys|made up)\)$/,'');
 const lastContact=p=>[p.emailed||'',...(p.log||[]).map(l=>l.date)].sort().at(-1);
@@ -531,7 +608,7 @@ function deadlines(s,today){
  const list=[],add=(date,title,kind,id,act)=>{if(date)list.push({key:kind+'-'+id,date,title,kind,id:String(id),act})};
  for(const g of s.grants){
   if(['Research','Preparing','Watch'].includes(g.stage)){
-   if(g.opens>=today)add(g.opens,clean(g.name)+' opens','Grant opens',g.id,'grant');
+   if(g.opens>=today)add(g.opens,clean(g.name)+' opens','Opens',g.id,'grant');
    if(g.due&&g.due>=day(today,-30))add(g.due,clean(g.name)+': last day to apply','Apply by',g.id,'grant')
   }
   if(g.stage==='Awarded'){
@@ -570,7 +647,7 @@ function fit(g,p){
   case 'plan5':return money(25000000,500000000);
   case 'plan6':return ['Not open','The last round left out New York City.'];
   case 'plan7':return ['Check','Ask how they treat a religious organization.'];
-  case 'plan8':return p.girls.kids?['Fits','You have a girls’ program.']:['Check','Needs a girls’ program. Add the girls’ numbers in Preparation.'];
+  case 'plan8':return p.girls.kids?['Check','Ask if a girls’ division inside a larger house can apply.']:['Check','Needs a girls’ program. Add the girls’ numbers in Preparation.'];
   case 'plan9':return ['Not open','Wait for the 2027 dates.'];
  }
  return ['Check','Confirm the rules with the funder.']
@@ -582,14 +659,6 @@ function terms(p){
  if(p.boys.meal||p.girls.meal||p.boys.snack||p.girls.snack)t.push('child nutrition');
  if(p.girls.kids)t.push('girls');if(p.boys.kids)t.push('boys');
  return t
-}
-function webSearches(p,year){
- const ages=[p.boys,p.girls].filter(d=>d.kids&&d.max),span=ages.length?' ages '+Math.min(...ages.map(d=>d.min))+'-'+Math.max(...ages.map(d=>d.max)):'';
- const list=[['New York State','New York State grants nonprofit after-school youth program '+year+span],['New York City','New York City grants nonprofit youth program Brooklyn '+year+span],['Jewish funders','Jewish foundation grants youth program New York apply '+year]];
- if(p.girls.kids)list.push(['For girls','foundation grants girls program New York City nonprofit apply '+year+span]);
- if(p.boys.kids)list.push(['For boys','foundation grants boys mentoring program New York City nonprofit apply '+year+span]);
- if(p.boys.meal||p.girls.meal)list.push(['Food','grants kosher meals children nonprofit New York '+year]);
- return list
 }
 const fits=/youth|child|school|mentor|famil|nutrition|meal|food|girl|boy|juvenile|student|teen|adolescen|learning/i;
 const funders=/^(USDOJ|ED(-|$)|USDA|HHS-ACF(?!-(ORR|OTIP|OHS))|HHS-HRSA|HHS-SAMHS)/;
@@ -640,12 +709,12 @@ function validate(s){
  for(const g of s.grants)check((g.who===undefined||['both','boys','girls'].includes(g.who))&&(!g.url||/^https:\/\/[^\s"'<>]{4,300}$/.test(g.url))&&(g.auto===undefined||flag(g.auto)),'Check the grant link. It must start with https://');
  for(const p of s.people)check((p.pledged===undefined||flag(p.pledged))&&(!p.emailed||dateOK(p.emailed)),'Check contact fields.');
  const date=v=>v===undefined||v===''||dateOK(v),opt=(v,n)=>v===undefined||str(v,n);
- for(const g of s.grants)check([g.opens,g.until,g.report].every(date)&&opt(g.uses,600)&&(g.spent===undefined||amt(g.spent))&&(g.reported===undefined||flag(g.reported))&&(g.needs===undefined||Array.isArray(g.needs)&&g.needs.every(i=>num(i,docs.length-1))&&new Set(g.needs).size===g.needs.length),'Check the grant dates and amounts.');
+ for(const g of s.grants)check([g.opens,g.until,g.report,g.emailed].every(date)&&(!g.email||emailOK(g.email))&&opt(g.uses,600)&&(g.spent===undefined||amt(g.spent))&&(g.reported===undefined||flag(g.reported))&&(g.needs===undefined||Array.isArray(g.needs)&&g.needs.every(i=>num(i,docs.length-1))&&new Set(g.needs).size===g.needs.length),'Check the grant dates and amounts.');
  for(const p of s.people)check(date(p.nextDate)&&opt(p.nextStep,160)&&(p.log===undefined||Array.isArray(p.log)&&p.log.length<=300&&p.log.every(l=>dateOK(l.date)&&contactWays.includes(l.how)&&str(l.note,300))),'Check the follow-up. Notes can be up to 300 characters.');
  if(s.v>=3){
   check(Array.isArray(s.tasks)&&s.tasks.length<=2000&&s.tasks.every(t=>/^[a-zA-Z0-9_-]{1,100}$/.test(t.id)&&str(t.title,120)&&t.title.trim()&&dateOK(t.date)&&flag(t.done))&&new Set(s.tasks.map(t=>t.id)).size===s.tasks.length,'Check the reminder.');
   check(Array.isArray(s.papers)&&s.papers.length===docs.length&&s.papers.every(p=>str(p.where,160)&&(p.until===''||dateOK(p.until))),'Check the paper details.');
-  check(s.summary&&str(s.summary.about,700)&&str(s.summary.need,500)&&str(s.summary.contact,200)&&flag(s.summary.cost),'Check the summary text.')
+  check(s.summary&&opt(s.summary.sender,160)&&str(s.summary.about,700)&&str(s.summary.need,500)&&str(s.summary.contact,200)&&flag(s.summary.cost),'Check the summary text.')
  }
  check(s.answers.length===questions.length&&s.answers.every(a=>str(a,800))&&s.checks.length===docs.length&&s.checks.every(flag),'Check questionnaire.');
  check(s.attendance.every(r=>dateOK(r.id)&&[r.boys,r.meals,r.girls??0,r.mealsGirls??0].every(v=>Number.isInteger(v)&&v>=0&&v<=5000)),'Check daily counts.');
@@ -677,7 +746,7 @@ function outbox(s,today,org,sent){
  return queue
 }
 function viewerState(state){return {gifts:[],rows:state.rows.map(({date,amount,category,kind,fund,div},i)=>({id:String(i),date,category,kind,fund,amount,...(div?{div}:{}),name:'Ledger entry'})),budgets:state.budgets,cash:state.cash}}
-return {contactWays,day,paperState,needs,lacking,clean,lastContact,deadlines,calendar,rate,divisions,estimate,average,prepare,upgrade,fit,group,terms,webSearches,pickFederal,parsePeople,relation,letters,viewerState,outbox,seeds,questions,docs,stages,initial,validate,balance,status,message,hold,emailOK,dateOK}
+return {checked,details,places,serve,letter,contactWays,day,paperState,needs,lacking,clean,lastContact,deadlines,calendar,rate,divisions,estimate,average,prepare,upgrade,fit,group,terms,pickFederal,parsePeople,relation,letters,viewerState,outbox,seeds,questions,docs,stages,initial,validate,balance,status,message,hold,emailOK,dateOK}
 })();
 if(typeof module!=='undefined')module.exports=Program;
 </script><script>(()=>{
@@ -755,17 +824,17 @@ async function update(fn,msg='Saved'){
 }
 const change=(k,r)=>{const prev=month;if(r.date)month=r.date.slice(0,7);else if(k==='attendance')month=r.id.slice(0,7);return update(s=>{let i=s[k].findIndex(x=>x.id===r.id);if(i<0)s[k].push(r);else s[k][i]=r}).catch(err=>{month=prev;throw err})};
 function navigate(p){page=p;offset=0;filter=kind='';draw();window.scrollTo(0,0)}
-const names={Home:'Home',Deadlines:'All dates',Summary:'Summary',Overview:'Money',Transactions:'Transactions',Budget:'Budget',Forecast:'Forecast',Report:'Board report',Donations:'Gifts',Contacts:'Donors',Pledges:'Pledges',Grants:'Grants',Readiness:'Preparation',Find:'Find grants',Email:'Email',Settings:'Setup'};
+const names={Home:'Home',Deadlines:'All dates',Summary:'Summary',Overview:'Money',Transactions:'Transactions',Budget:'Budget',Forecast:'Forecast',Report:'Board report',Donations:'Gifts',Contacts:'Donors',Pledges:'Pledges',Grants:'Funding',Readiness:'Preparation',Find:'Find more',Email:'Email',Settings:'Setup'};
 // Four sections. Every page belongs to one of them, except Setup.
 const money=[['Overview','Overview'],['Transactions','Transactions'],['Budget','Budget'],['Forecast','Forecast'],['Report','Board report']];
-const sections=()=>editor()?{Home:[['Home','This week'],['Deadlines','All dates']],Grants:[['Grants','My grants'],['Readiness','Preparation'],['Find','Find grants'],['Summary','Summary']],Contacts:[['Contacts','People'],['Pledges','Pledges'],['Donations','Gifts'],['Email','Email']],Overview:money}:{Overview:money};
+const sections=()=>editor()?{Home:[['Home','This week'],['Deadlines','All dates']],Grants:[['Grants','My list'],['Readiness','Preparation'],['Find','Find more'],['Summary','Summary']],Contacts:[['Contacts','People'],['Pledges','Pledges'],['Donations','Gifts'],['Email','Email']],Overview:money}:{Overview:money};
 const section=()=>Object.keys(sections()).find(k=>sections()[k].some(([p])=>p===page));
 const subtabs=()=>{const list=sections()[section()];return list?`<nav class="subtabs" aria-label="${names[section()]}">${list.map(([p,t])=>`<button type="button" data-act="go" data-val="${p}" class="${p===page?'active':''}">${t}</button>`).join('')}</nav>`:''};
 const logo=(c='')=>meta.org==='The Yellow House'&&window.HOUSE_LOGO?`<img class="logo ${c}" src="${window.HOUSE_LOGO}" alt="The Yellow House logo">`:'';
 function chrome(){
  const at=section(),keys=Object.keys(sections());
  const nav=list=>list.map(p=>go(icon(p)+names[p],p,'nav '+(p===at||p===page?'active':''))).join('');
- $('side').innerHTML=`<div class="brand">${logo()}<div>${esc(meta.org)}<small>Grants, donors & money</small></div></div>`+nav(editor()?keys:money.map(([p])=>p))+`<div class="spacer"></div><footer>${icon('shield')}${offline?'Offline preview':meta.role==='admin'?'Administrator':'Finance viewer'}<br>${offline?'Changes last until reload':esc(meta.org)}</footer>`;
+ $('side').innerHTML=`<div class="brand">${logo()}<div>${esc(meta.org)}<small>Funding, donors & money</small></div></div>`+nav(editor()?keys:money.map(([p])=>p))+`<div class="spacer"></div><footer>${icon('shield')}${offline?'Offline preview':meta.role==='admin'?'Administrator':'Finance viewer'}<br>${offline?'Changes last until reload':esc(meta.org)}</footer>`;
  $('tabs').innerHTML=(editor()?keys:money.map(([p])=>p).filter(p=>p!=='Forecast')).map(p=>go(icon(p)+(p==='Report'?'Report':names[p]),p,(editor()?p===at:p===page)?'active':'')).join('');
  $('bar').innerHTML=`<b>${names[at||page]}</b><div class="spacer"></div>`+(meta.demo?`<span class="pill"><i class="dot"></i>Sample data</span>`:tag(offline?'Offline':'Private','ok'))+(offline?'':btn('Refresh','refresh'))+(editor()?go(icon('Settings')+'Setup','Settings','setup '+(page==='Settings'?'active':'')):'')
 }
@@ -810,8 +879,8 @@ function home(){
  if(calls.length>1)steps.push(step('Contact '+calls.length+' people this week',calls.slice(0,4).map(d=>contact(d.id).name).join(', ')+(calls.length>4?' and more':''),go('See who','Contacts','primary')));
  for(const d of week.filter(d=>d.kind!=='Donor'))steps.push(step(d.title,when(d.date)+' · '+inDays(d.date),btn('Open',d.act,'',d.id)));
  const answered=state.answers.filter(a=>a.trim()).length,kids=k=>state.profile[k].kids,e=P.estimate(state.profile),soon=[];
- if(!e.kids)steps.unshift(step('Add the number of boys and girls','Meals, letters and grant amounts update from it.',go('Start','Readiness','primary')));
- else if(answered<P.questions.length)soon.push(step('Finish Preparation',answered+' of '+P.questions.length+' questions answered. The grant letters use them.',go('Continue','Readiness','')));
+ if(!e.kids)steps.unshift(step('Add the number of boys and girls','Meals, letters and amounts update from it.',go('Start','Readiness','primary')));
+ else if(answered<P.questions.length)soon.push(step('Finish Preparation',answered+' of '+P.questions.length+' questions answered. The emails and letters use them.',go('Continue','Readiness','')));
  for(const g of state.grants)if(g.stage==='Research'&&P.group(g,now_)==='now')soon.push(step('Start '+P.clean(g.name),(g.ask?'Asking for '+usd(g.ask):'Takes applications now')+(P.lacking(state,g,now_).length?' · '+P.lacking(state,g,now_).length+' papers missing':''),btn('Open','grant','',g.id)));
  while(steps.length<4&&soon.length)steps.push(soon.shift());
  const log=state.attendance.find(r=>r.id===now_);
@@ -820,11 +889,11 @@ function home(){
  (e.kids?`<div class="trio">${[['Boys',kids('boys')],['Girls',kids('girls')],['Total',e.kids]].map(([t,n])=>`<div><b>${n}</b><span>${t}</span></div>`).join('')}<small>children a day</small></div>`:'')+
  card('What to do this week',steps.slice(0,6).map((s,i)=>`<div class="line step"><span class="num-dot">${i+1}</span><div class="grow"><b>${esc(s.title)}</b><br><small>${esc(s.note)}</small></div>${s.action}</div>`).join('')||'<p>Nothing is waiting. Nice work.</p>',steps.length>6?go('See all '+steps.length,'Deadlines'):'')+
  card('Coming up',later.slice(0,5).map(d=>`<div class="line step"><div class="date">${when(d.date).replace(/^\w+, /,'').replace(/, \d+$/,'')}</div><div class="grow"><b>${esc(d.title)}</b><br><small>${inDays(d.date)}</small></div></div>`).join('')||'<p>No other dates yet.</p>',go('See all dates','Deadlines'))+
- (target?card('First-year grant goal',`<p><b class="goal">${usd(won)}</b> of ${usd(target)} awarded</p><div class="bar" role="img" aria-label="${usd(won)} of ${usd(target)} awarded"><i style="width:${Math.min(100,100*won/target)}%"></i></div><small>State meals, State lawmakers and NYC Council</small>`):'')
+ (target?card('First-year funding goal',`<p><b class="goal">${usd(won)}</b> of ${usd(target)} awarded</p><div class="bar" role="img" aria-label="${usd(won)} of ${usd(target)} awarded"><i style="width:${Math.min(100,100*won/target)}%"></i></div><small>State meals, State lawmakers and NYC Council</small>`):'')
 }
 function dates(){
  const now_=today(),dl=P.deadlines(state,now_),done=state.tasks.filter(t=>t.done);
- return top('All dates','Grants, reports, pledges, donors and papers in one list.',(dl.length?btn('Add all to my calendar','calendar','','all'):'')+add('Reminder','task'))+
+ return top('All dates','Funding, reports, pledges, donors and papers in one list.',(dl.length?btn('Add all to my calendar','calendar','','all'):'')+add('Reminder','task'))+
  card('Dates',table(['When','What','Kind',''],dl.map(d=>[`<b class="nowrap">${when(d.date)}</b><br><small>${inDays(d.date)}</small>`,`<b>${esc(d.title)}</b>`,tag(d.kind,d.date<now_?'warn':''),btn('Open',d.act,'link',d.id)+' '+btn('Calendar','calendar','link',d.key)])),tag(dl.length+''))+
  info('Calendar saves a small file. Open it to add the date to an iPhone, Google or Outlook calendar, with a reminder three days before. If a date changes here, add it again.')+
  (done.length?card('Finished reminders',done.slice(-20).reverse().map(t=>`<div class="line"><span class="grow">${esc(t.title)}</span><small>${when(t.date)}</small>${btn('Open','task','link',t.id)}</div>`).join('')):'')
@@ -901,7 +970,7 @@ function forecast(){
  `<path d="M70 ${y(res)}H655" stroke="#c88b19" stroke-dasharray="5 4"/><polyline stroke="#3467ad" stroke-width="3" fill="none" points="${pts.map((p,i)=>x(i)+','+y(p.balance)).join(' ')}"/>`+
  pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.balance)}" r="3" fill="${p.balance<res?'#b44929':'#3467ad'}"><title>${p.month} · ${usd(p.balance)}</title></circle>`+(i%((pts.length-1)/4)===0?`<text x="${x(i)}" y="209" text-anchor="middle">${p.month}</text>`:'')).join('')+'</svg>';
  return head+stats(stat('Starting cash',usd(state.cash.general),label(state.cash.month)),stat('Monthly net',usd(f.income-f.expense),'Before one-time income'),stat('Ending balance',usd(pts.at(-1).balance),label(pts.at(-1).month)),stat('Below reserve',f.breach?f.breach.month:'Never','Floor '+usd(res),'Forecast','gold'))+
- grid(card('Projected unrestricted cash',svg+info((f.negative?'Negative cash in '+f.negative.month+'. ':'')+'Gold line shows the minimum reserve. No unconfirmed grants or pledges included.',!!f.negative)),card('What if?',`<form class="form" id="scenario">${pick('Months ahead','months',[12,24,36],scenario.months||12)}${field('Income change (%)','incomeChange',scenario.incomeChange||0,'number','min=-100 max=500 required')}${field('Expense change (%)','expenseChange',scenario.expenseChange||0,'number','min=-100 max=500 required')}${amt('Additional monthly cost','extra',scenario.extra)}${amt('One-time income in month 1','once',scenario.once)}<div class="actions"><button class="primary">Recalculate</button>${btn('Reset','reset')}</div></form>`),'charts')+
+ grid(card('Projected unrestricted cash',svg+info((f.negative?'Negative cash in '+f.negative.month+'. ':'')+'Gold line shows the minimum reserve. No unconfirmed awards or pledges included.',!!f.negative)),card('What if?',`<form class="form" id="scenario">${pick('Months ahead','months',[12,24,36],scenario.months||12)}${field('Income change (%)','incomeChange',scenario.incomeChange||0,'number','min=-100 max=500 required')}${field('Expense change (%)','expenseChange',scenario.expenseChange||0,'number','min=-100 max=500 required')}${amt('Additional monthly cost','extra',scenario.extra)}${amt('One-time income in month 1','once',scenario.once)}<div class="actions"><button class="primary">Recalculate</button>${btn('Reset','reset')}</div></form>`),'charts')+
  card('Monthly projection',table(['Month','Income','Expenses','End balance'],pts.slice(1).map(p=>[p.month,usd(p.income),usd(p.expense),usd(p.balance)])))
 }
 // Keep the gift register isolated from ledger totals.
@@ -965,7 +1034,7 @@ function preview(id){
 
 
 function wonCard(list){
- return list.length?card('Grants we won','<p>What the money is for, what is left and when to report.</p>'+table(['Funder','Won','Spent','Left','Use it for','Use it by','Report due',''],list.map(g=>{const left=g.award-(g.spent||0);return ['<b>'+esc(g.name)+'</b><br><small>'+divName[g.who||'both']+'</small>',usd(g.award),usd(g.spent||0),left<0?tag(usd(-left)+' over','warn'):'<b>'+usd(left)+'</b>',esc(g.uses||'Not entered'),plain(g.until)||'Not entered',g.reported?tag('Sent','ok'):g.report?(g.report<today()?tag(when(g.report)+' · late','warn'):when(g.report)):'Not entered',btn('Update','award','link',g.id)]})),tag(list.length+'','ok')):''
+ return list.length?card('Funding we won','<p>What the money is for, what is left and when to report.</p>'+table(['Funder','Won','Spent','Left','Use it for','Use it by','Report due',''],list.map(g=>{const left=g.award-(g.spent||0);return ['<b>'+esc(g.name)+'</b><br><small>'+divName[g.who||'both']+'</small>',usd(g.award),usd(g.spent||0),left<0?tag(usd(-left)+' over','warn'):'<b>'+usd(left)+'</b>',esc(g.uses||'Not entered'),plain(g.until)||'Not entered',g.reported?tag('Sent','ok'):g.report?(g.report<today()?tag(when(g.report)+' · late','warn'):when(g.report)):'Not entered',btn('Update','award','link',g.id)]})),tag(list.length+'','ok')):''
 }
 function award(id){
  const g=state.grants.find(g=>g.id===id);if(!g)return;
@@ -988,34 +1057,63 @@ function summary(){
 }
 function summaryText(){
  const s=state.summary;
- modal('Summary words',area('Who we are','about',aboutUs(),700)+area('What we need','need',s.need,500)+field('Contact line','contact',s.contact||(meta.org==='The Yellow House'?'greatbigyellowhouse.org':''),'text','maxlength=200')+box('Show the yearly budget','cost',s.cost)+info('The numbers come from Preparation. Do not write about a specific child.'),d=>update(x=>{x.summary={about:d.about,need:d.need,contact:d.contact,cost:!!d.cost}}))
+ modal('Summary words',area('Who we are','about',aboutUs(),700)+area('What we need','need',s.need,500)+field('Contact line','contact',s.contact||(meta.org==='The Yellow House'?'greatbigyellowhouse.org':''),'text','maxlength=200')+box('Show the yearly budget','cost',s.cost)+info('The numbers come from Preparation. Do not write about a specific child.'),d=>update(x=>{x.summary={...x.summary,about:d.about,need:d.need,contact:d.contact,cost:!!d.cost}}))
 }
+const official=(g,c='visit')=>{
+ const d=P.details[g.id],a=d?d.apply:g.url?['Open and apply',g.url]:null;if(!a)return '';
+ return `<a class="${c}" href="${esc(a[1])}" rel="noreferrer" target="_blank">${esc(a[0])} ↗</a>`+(g.opens>today()?'<br><small>Opens '+when(g.opens)+'</small>':'')
+};
+const mailable=g=>P.details[g.id]?.email||g.email||'';
 function grants(){
- const gs=state.grants.filter(g=>div==='total'||(g.who||'both')==='both'||g.who===div),target=state.grants.filter(g=>['plan0','plan2','plan4'].includes(g.id));
- const now_=today(),row=g=>{const [f,why]=P.fit(g,state.profile),miss=P.lacking(state,g,now_),url=g.url||P.seeds.find((_,i)=>g.id==='plan'+i)?.[4];
-  return [`<b>${esc(g.name)}</b><br><small>${divName[g.who||'both']}</small>${url?`<br><a class="visit" href="${esc(url)}" rel="noreferrer" target="_blank">Open grant page ↗</a>`:''}`,g.ask?'<span class="nowrap">'+usd(g.ask)+'</span>'+(g.auto?'<br><small>Updates by itself</small>':''):'Not stated',tag(f,f==='Fits'?'ok':f==='Check'?'warn':'')+'<br><small>'+esc(why)+'</small>',tag(g.stage,g.stage==='Awarded'?'ok':'')+(g.opens>now_?'<br><small>Opens '+when(g.opens)+'</small>':'')+(g.due?'<br><small>Due '+when(g.due)+'</small>':''),miss.length?go(miss.length+' missing','Readiness','link')+'<br><small>'+miss.map(i=>esc(P.docs[i])).join(', ')+'</small>':P.needs(g).length?tag('Ready','ok'):'None',esc(g.next),btn('Edit','grant','link',g.id)+' '+btn('Letter','draft','link',g.id)]};
- const block=(key,title,note)=>{const list=gs.filter(g=>P.group(g,now_)===key).sort((a,b)=>(a.due||'z').localeCompare(b.due||'z'));return list.length?card(title,'<p>'+note+'</p>'+table(['Funder','Ask','Fit','Status','Papers','Next action',''],list.map(row)),tag(list.length+'')):''};
- return top('Grants','Where to apply, how much to ask for and what to do next.',add('Grant','grant'))+divs()+
- stack(wonCard(gs.filter(g=>g.stage==='Awarded')),block('now','Apply now','These take applications today.'),block('soon','Coming up','Opening soon. Get ready now.'),block('done','Already sent','Waiting for an answer, or declined.'),block('watch','Not open yet','Nothing to do now. We keep an eye on these.'))+
+ const now_=today(),gs=state.grants.filter(g=>div==='total'||(g.who||'both')==='both'||g.who===div),target=state.grants.filter(g=>['plan0','plan2','plan4'].includes(g.id));
+ const row=g=>{const [f,why]=P.fit(g,state.profile),miss=P.lacking(state,g,now_);
+  return [`<b>${esc(g.name)}</b><br><small>${divName[g.who||'both']}</small><br>${official(g)}`,
+   g.ask?'<span class="nowrap">'+usd(g.ask)+'</span>'+(g.auto?'<br><small>Updates by itself</small>':''):'Not stated',
+   tag(f,f==='Fits'?'ok':f==='Check'?'warn':'')+'<br><small>'+esc(why)+'</small>',
+   tag(g.stage,g.stage==='Awarded'?'ok':'')+(g.due?'<br><small>Due '+when(g.due)+'</small>':'')+(g.emailed?'<br><small>Emailed '+when(g.emailed)+'</small>':''),
+   miss.length?go(miss.length+' missing','Readiness','link')+'<br><small>'+miss.map(i=>esc(P.docs[i])).join(', ')+'</small>':P.needs(g).length?tag('Ready','ok'):'None',
+   btn('Details','detail','link',g.id)+' '+(g.id==='plan9'||g.id==='plan6'?'':btn(mailable(g)?'Email':'Letter','draft','link',g.id)+' ')+btn('Edit','grant','link',g.id)]};
+ const block=(key,title,note)=>{const list=gs.filter(g=>P.group(g,now_)===key).sort((a,b)=>(a.due||'z').localeCompare(b.due||'z'));return list.length?card(title,'<p>'+note+'</p>'+table(['Funder','Ask','Fit','Status','Papers',''],list.map(row)),tag(list.length+'')):''};
+ return top('Funding','Who to ask, how much to ask for and how to apply.',add('Funder','grant'))+divs()+
+ stack(wonCard(gs.filter(g=>g.stage==='Awarded')),block('now','Apply now','These take requests today.'),block('soon','Coming up','Opening soon. Get ready now.'),block('done','Already sent','Waiting for an answer, or declined.'),block('watch','Not open yet','Nothing to do now. We keep an eye on these.'))+
  (target.length?info('<b>First-year goal · '+usd(F.sum(target,'ask'))+'</b> &nbsp; '+target.map(g=>esc(g.name)+' '+usd(g.ask)).join(' + ')+'. These are goals, not promised money.'):'')+
  info('Nothing is sent automatically. Keep religious activities out of public funding requests.')
+}
+function detail(id){
+ const g=state.grants.find(g=>g.id===id);if(!g)return;
+ const d=P.details[id],[f,why]=P.fit(g,state.profile),part=(t,v)=>v?`<div><b>${t}</b><p>${v}</p></div>`:'',list=(t,a,o='ul')=>a?.length?`<div><b>${t}</b><${o}>${a.map(x=>'<li>'+esc(x)+'</li>').join('')}</${o}></div>`:'';
+ modal(esc(g.name),`<div class="actions">${official(g,'write')}${id==='plan9'||id==='plan6'?'':btn(mailable(g)?'Write the email':'Write the letter','draft','',id)}</div><div class="detail">`+
+ part('Does it fit us?',tag(f,f==='Fits'?'ok':f==='Check'?'warn':'')+' '+esc(why))+
+ (d?part('How much',esc(d.gives))+part('What it pays for',esc(d.funds))+part('Who can apply',esc(d.who))+list('What to do',d.steps,'ol')+list('What to send',d.send)+part('Good to know',esc(d.watch))+part('Contact',esc(d.contact)+(d.email?'<br>'+esc(d.email):'')):part('Amount',g.ask?usd(g.ask):'Not stated')+part('Contact',esc(g.email||''))+part('Next action',esc(g.next)))+
+ part('Dates',[g.opens&&'Opens '+when(g.opens),g.due&&'Last day '+when(g.due)].filter(Boolean).join('<br>'))+
+ (d?part('More from the funder',d.more.map(([t,u])=>`<a href="${esc(u)}" rel="noreferrer" target="_blank">${esc(t)} ↗</a>`).join('<br>')):'')+'</div>'+
+ (d?'<small>Read on the funder’s own site on '+when(P.checked)+'. Check it again before you apply.</small>':''))
 }
 // Grant windows come from the uploaded plan. Only the user enters a verified deadline.
 function grant(id){
  let g=state.grants.find(r=>r.id===id)||{},seeded=/^plan\d+$/.test(id);
- modal('Grant',field('Funder','name',g.name,'text','required maxlength=100')+amt('Amount to ask for','ask',g.ask)+pick('For','who',[['both','Boys and girls'],['boys','Boys'],['girls','Girls']],g.who||'both')+(seeded?'':field('Web page (https://)','url',g.url,'url'))+(id==='plan0'?box('Update the amount from Preparation','auto',g.auto):'')+pick('Status','stage',P.stages,g.stage)+field('Owner','owner',g.owner)+field('Planning window','window',g.window)+`<div class="pair">${field('Opens','opens',g.opens,'date')}${field('Last day to apply','due',g.due,'date')}</div>`+area('Next action','next',g.next)+`<fieldset><legend>Papers they ask for</legend><small>${g.needs?'':'These are the usual ones. '}Check the funder’s own list.</small>${P.docs.map((t,i)=>box(t,'need'+i,P.needs(g).includes(i))).join('')}</fieldset>`,d=>{const needs=P.docs.map((_,i)=>i).filter(i=>d['need'+i]);for(const k in d)if(/^need\d+$/.test(k))delete d[k];return change('grants',{...g,...d,needs,...(id==='plan0'?{auto:!!d.auto}:{}),id:id||uid(),ask:F.cents(d.ask),award:g.award||0})})
+ modal('Funder',field('Funder','name',g.name,'text','required maxlength=100')+amt('Amount to ask for','ask',g.ask)+pick('For','who',[['both','Boys and girls'],['boys','Boys'],['girls','Girls']],g.who||'both')+(seeded?'':field('Apply page (https://)','url',g.url,'url')+field('Contact email','email',g.email,'email'))+(id==='plan0'?box('Update the amount from Preparation','auto',g.auto):'')+pick('Status','stage',P.stages,g.stage)+field('Owner','owner',g.owner)+field('Planning window','window',g.window)+`<div class="pair">${field('Opens','opens',g.opens,'date')}${field('Last day to apply','due',g.due,'date')}</div>`+area('Next action','next',g.next)+`<fieldset><legend>Papers they ask for</legend><small>${g.needs?'':'These are the usual ones. '}Check the funder’s own list.</small>${P.docs.map((t,i)=>box(t,'need'+i,P.needs(g).includes(i))).join('')}</fieldset>`,d=>{const needs=P.docs.map((_,i)=>i).filter(i=>d['need'+i]);for(const k in d)if(/^need\d+$/.test(k))delete d[k];return change('grants',{...g,...d,needs,...(id==='plan0'?{auto:!!d.auto}:{}),id:id||uid(),ask:F.cents(d.ask),award:g.award||0})})
 }
 function draft(id){
- let g=state.grants.find(r=>r.id===id),a=state.answers;
- let focus=({plan0:'after-school meals and snacks',plan1:'mentoring and homework support',plan3:'emotional support for teens',plan5:'youth program improvements',plan7:'after-school learning and emotional support',plan8:'our girls’ program'})[id]||'after-school support';
- const serve=who=>{const p=state.profile,use=P.divisions.filter(k=>p[k].kids&&(!who||who==='both'||who===k));if(!use.length)return 'We serve [number of children] children, ages [age range], [days and hours].';return 'We serve about '+use.map(k=>p[k].kids+' '+k+(p[k].max?' (ages '+p[k].min+' to '+p[k].max+')':'')).join(' and ')+' a day. '+use.map(k=>'The '+k+'’ program runs '+(p[k].days?p[k].days+' days a week, '+p[k].weeks+' weeks a year':'[days and weeks]')).join('. ')+'.'};
- let text=`Dear ${P.clean(g.name)} team,\n\n${meta.org} is seeking ${g.ask?usd(g.ask):'[amount]'} for ${focus}. ${serve(g.who)}\n\n${a[19]||'[Add a measurable outcome.]'}\n\n[Explain how the requested amount will be used and how results will be measured.]\n\nCould you confirm the current eligibility requirements and next steps for submitting a proposal?\n\nWith appreciation,\n${g.owner||'[Staff contact]'}\n${meta.org}`;
- modal('Inquiry letter',info('Working draft only. Confirm facts, eligibility and budget before use.')+area('Edit for this download','letter',text,5000),d=>download('grant-inquiry.txt',d.letter),'Download draft')
+ const g=state.grants.find(r=>r.id===id);if(!g)return;
+ const to=mailable(g),{subject,body}=P.letter(state,g,meta.org,aboutUs(),today()),you=field('Your name and phone','sender',state.summary.sender,'text','required maxlength=160 placeholder="Name, 718-555-0100"');
+ if($('modal').open)$('modal').close();
+ const finish=d=>d.letter.trim()+'\n\n'+d.sender+'\n'+meta.org;
+ const remember=(d,mailed)=>update(s=>{s.summary.sender=d.sender;if(mailed)s.grants.find(x=>x.id===id).emailed=today()},mailed?'Opened in your email. Press send there.':'Letter copied. Paste it on their page.');
+ if(to)return modal('Email to '+esc(P.clean(g.name)),field('To','to',to,'email','required')+field('Subject','subject',subject,'text','required maxlength=200')+area('Message','letter',body,3000)+you+pick('Open in','app',[['gmail','Gmail'],['outlook','Outlook'],['app','My phone or computer’s mail app']],mail?.app||'gmail')+'<small>This opens a ready email. Read it, then press send yourself.</small>',d=>{
+  F.check(!/\[[^\]]+\]/.test(d.letter),'Fill in the parts in [brackets] first.');
+  window.open?.(composeLink(d.app,{to:d.to,subject:d.subject,body:finish(d)}),'_blank','noopener,noreferrer');return remember(d,true)
+ },'Open the email');
+ modal('Letter to '+esc(P.clean(g.name)),info('This funder takes letters on its own website, not by email. Copy the letter, then paste it there. '+official(g,''))+area('Letter','letter',body,5000)+you,async d=>{
+  F.check(!/\[[^\]]+\]/.test(d.letter),'Fill in the parts in [brackets] first.');
+  try{await navigator.clipboard.writeText(finish(d))}catch{throw Error('Could not copy. Select the letter and press Ctrl+C.')}
+  return remember(d,false)
+ },'Copy letter')
 }
 function readiness(){
  const p=state.profile,e=P.estimate(p),a=P.average(state),logs=state.attendance.filter(r=>r.id.startsWith(month)).sort((x,y)=>y.id.localeCompare(x.id));
  const col=k=>{const d=p[k];return [divName[k],d.kids,d.max?d.min+' to '+d.max:'—',d.days?d.days+' days, '+d.weeks+' weeks':'—',[d.meal&&'Supper',d.snack&&'Snack'].filter(Boolean).join(' + ')||'None',(e[k].meals+e[k].snacks).toLocaleString('en-US'),usd(e[k].amount)]};
- return top('Preparation','Change a number once and the letters, meals and amounts follow.',btn('Edit the numbers','numbers','primary'))+
+ return top('Preparation','Change a number once and the emails, letters, meals and amounts follow.',btn('Edit the numbers','numbers','primary'))+
  card('The numbers',e.kids?table(['Division','Children a day','Ages','Open','Meals','Meals a year','State could pay'],[col('boys'),col('girls'),['<b>Total</b>','<b>'+e.kids+'</b>','','','','<b>'+(e.meals+e.snacks).toLocaleString('en-US')+'</b>','<b>'+usd(e.amount)+'</b>']])+
   `<small>State meal estimate for July 2026 to June 2027: ${usd(P.rate.meal)} a supper and ${usd(P.rate.snack)} a snack, school year only, if the program is approved.</small>`+(p.follow&&a?info('Children a day follows your daily counts: the average of the last '+a.days+' days logged.'):''):'<p>Start here. Add how many boys and girls come, their ages, and how often you serve food.</p><br>'+btn('Add the numbers','numbers','primary'))+
  grid(card('Questions',`<p>${state.answers.filter(a=>a.trim()).length} of ${P.questions.length} answered. Some fill in from the numbers.</p>`+['Children','Program','Money and building','Next steps'].map((t,i)=>`<div class="line"><b class="grow">${t}</b>${btn('Edit','questions','link',i)}</div>`).join('')),card('Papers',P.docs.map((t,i)=>{const st=P.paperState(state,i,today()),x=state.papers[i];return `<div class="line"><div class="grow"><b>${t}</b>${x.where||x.until?`<br><small>${[esc(x.where),x.until&&'Expires '+when(x.until)].filter(Boolean).join(' · ')}</small>`:''}</div>${tag(st,st==='Ready'?'ok':st==='Missing'?'':'warn')}${btn('Edit','paper','link',i)}</div>`}).join(''),tag(P.docs.filter((_,i)=>!['Missing','Expired'].includes(P.paperState(state,i,today()))).length+' of '+P.docs.length)))+
@@ -1030,15 +1128,15 @@ function numbers(){
  },'Saved. Letters and amounts updated'))
 }
 function find(){
- const p=state.profile,ready=p.boys.kids+p.girls.kids>0,web=P.webSearches(p,Number(today().slice(0,4))+1);
- const head=top('Find grants','The search uses your Preparation answers.',ready?btn('Search again','federal','primary'):'');
+ const p=state.profile,ready=p.boys.kids+p.girls.kids>0,places=P.places.filter(([k])=>k!=='Girls'||p.girls.kids);
+ const head=top('Find more funding','The search uses your Preparation answers.',ready?btn('Search again','federal','primary'):'');
  if(!ready)return head+card('First, a few numbers','<p>Add the number of boys and girls in Preparation. The search starts by itself after that.</p><br>'+go('Go to Preparation','Readiness','primary'));
  const list=found.list||[],have=id=>state.grants.some(g=>g.id==='fed'+id);
  return head+
- card('Federal grants',found.busy?'<p>Searching Grants.gov…</p>':found.error?info('The search could not connect. Check the internet and press Search again.',true):!found.at?'<p>Starting the search…</p>':
-  `<p>Checked ${esc(found.at)}. Looked at ${found.seen} grants and ${list.length?'kept '+list.length+' that may fit. Read the rules before applying.':'none fit a small New York youth program today. That is normal; most federal grants go to large agencies.'}</p>`+(list.length?table(['Funder','Agency','Closes',''],list.map(h=>[`<b>${esc(h.title)}</b><br><a class="visit" href="https://www.grants.gov/search-results-detail/${h.id}" rel="noreferrer" target="_blank">Open grant page ↗</a>`,esc(h.agency),h.close||(h.soon?'Not open yet':'No date'),have(h.id)?tag('Added','ok'):btn('Add to my grants','keep','',h.id)])):''),tag('Automatic','ok'))+
- card('State, city and private funders','<p>These have no single list to search, so each button opens a ready-made web search.</p>'+`<div class="searches">${web.map(([t,q])=>`<a href="https://www.google.com/search?q=${encodeURIComponent(q)}" rel="noreferrer" target="_blank"><b>${esc(t)}</b><small>${esc(q)}</small></a>`).join('')}</div>`,btn('Add one I found','grant'))+
- info('Searches use program facts such as ages and city. They never include donor or child names.')
+ card('Federal funding',found.busy?'<p>Searching Grants.gov…</p>':found.error?info('The search could not connect. Check the internet and press Search again.',true):!found.at?'<p>Starting the search…</p>':
+  `<p>Checked ${esc(found.at)}. Looked at ${found.seen} listings and ${list.length?'kept '+list.length+' that may fit. Read the rules before applying.':'none fit a small New York youth program today. That is normal; most federal money goes to large agencies.'}</p>`+(list.length?table(['Funder','Agency','Closes',''],list.map(h=>[`<b>${esc(h.title)}</b><br><a class="visit" href="https://www.grants.gov/search-results-detail/${h.id}" rel="noreferrer" target="_blank">Open and apply ↗</a>`,esc(h.agency),h.close||(h.soon?'Not open yet':'No date'),have(h.id)?tag('Added','ok'):btn('Add to my list','keep','',h.id)])):''),tag('Automatic','ok'))+
+ card('State, city and private funders','<p>Each button opens the funder’s own page, not a search.</p>'+`<div class="searches">${places.map(([k,t,n,u])=>`<a href="${esc(u)}" rel="noreferrer" target="_blank"><small>${esc(k)}</small><b>${esc(t)} ↗</b><small>${esc(n)}</small></a>`).join('')}</div>`+(p.boys.kids?'<small>We did not find an open one only for boys. The boys’ program can use every one marked for boys and girls.</small>':''),btn('Add one I found','grant'))+
+ info('The federal search uses general words such as “after school”. It never includes donor or child names.')
 }
 async function federal(force=false){
  const p=state.profile;if(!(p.boys.kids+p.girls.kids)||found.busy)return;
@@ -1054,14 +1152,18 @@ async function federal(force=false){
 }
 function keep(id){
  const h=found.list?.find(h=>h.id===id);if(!h)return;
- return update(s=>{if(!s.grants.some(g=>g.id==='fed'+id))s.grants.push({id:'fed'+id,name:h.title.slice(0,100),ask:0,award:0,window:h.soon?'Watch':h.close?'Closes '+h.close:'Verify date',due:h.soon?'':h.close,stage:'Research',owner:'',next:'Read the rules and confirm a small New York nonprofit can apply.',who:'both',url:'https://www.grants.gov/search-results-detail/'+id})},'Added to My grants')
+ return update(s=>{if(!s.grants.some(g=>g.id==='fed'+id))s.grants.push({id:'fed'+id,name:h.title.slice(0,100),ask:0,award:0,window:h.soon?'Watch':h.close?'Closes '+h.close:'Verify date',due:h.soon?'':h.close,stage:'Research',owner:'',next:'Read the rules and confirm a small New York nonprofit can apply.',who:'both',url:'https://www.grants.gov/search-results-detail/'+id})},'Added to your list')
 }
 function fromTemplate(k){const fill=t=>t.replaceAll('{org}',meta.org);return {subject:fill(P.letters[k][1]),body:fill(P.letters[k][2])}}
 function readMail(){if(mail&&$('mailsubject')?.value!==undefined){mail.subject=$('mailsubject').value;mail.body=$('mailbody').value;mail.app=$('mailapp').value;mail.group=$('mailgroup').value}}
 const mailTo=()=>state.people.filter(p=>p.email&&!p.blocked&&(mail.group==='all'||P.relation(state,p.id)===mail.group));
+const composeLink=(app,{to='',bcc='',subject,body})=>{
+ const q=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+ return app==='gmail'?'https://mail.google.com/mail/?'+q({view:'cm',fs:'1',to,bcc,su:subject,body}):app==='outlook'?'https://outlook.office.com/mail/deeplink/compose?'+q({to,bcc,subject,body}):'mailto:'+encodeURIComponent(to).replace('%40','@')+'?'+q({bcc,subject,body})
+};
 function mailLink(people,body){
- const one=people.length===1,list=people.map(p=>p.email).join(','),q=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&'),to=one?list:'',bcc=one?'':list;
- return mail.app==='gmail'?'https://mail.google.com/mail/?'+q({view:'cm',fs:'1',to,bcc,su:mail.subject,body}):mail.app==='outlook'?'https://outlook.office.com/mail/deeplink/compose?'+q({to,bcc,subject:mail.subject,body}):'mailto:'+encodeURIComponent(to).replace('%40','@')+'?'+q({bcc,subject:mail.subject,body})
+ const list=people.map(p=>p.email).join(',');
+ return composeLink(mail.app,{...(people.length===1?{to:list}:{bcc:list}),subject:mail.subject,body})
 }
 function email(){
  mail??={group:'Pledged before',tpl:'again',app:'gmail',off:[],...fromTemplate('again')};
@@ -1099,11 +1201,11 @@ function settings(){
  info('Configure credentials on the server only. Preview mode cannot connect or send email.')),
  card('Ledger import',`<p>Replace the ledger with a complete CSV. Other records stay separate. Assign the correct fund to every entry.</p><br><div class="actions">${btn('CSV template','template')}<label>Choose CSV<input type="file" id="file" accept=".csv"></label></div>`+info('Use stable IDs, ISO dates and signed USD. Mark transfers and card settlements explicitly.')))+
  grid(card('Private deployment',`<p>Prepare a separate installation for another organization. Download a configuration outline with no donor records, financial data or credentials.</p><br>${btn('Prepare deployment','deploy','primary')}`),
- card('Access & privacy',`<p>${offline?'No automatic connections or browser storage.':'Encrypted server records. Admins can edit. Finance viewers cannot access donor or grant files.'}</p><p>Never store bank logins, payment card numbers or children’s private information.</p>`+(offline?btn('Reset sample','sample')+' '+btn('Clear sample','blank'):'')))+
+ card('Access & privacy',`<p>${offline?'No automatic connections or browser storage.':'Encrypted server records. Admins can edit. Finance viewers cannot see donors or funding.'}</p><p>Never store bank logins, payment card numbers or children’s private information.</p>`+(offline?btn('Reset sample','sample')+' '+btn('Clear sample','blank'):'')))+
  card('Recent activity',table(['Time (UTC)','Account','Event'],(meta.audit||[]).map(a=>[esc(a.at),esc(a.user),esc(a.event)])))
 }
 function deploy(){
- modal('Prepare a private instance',info('This creates a settings file only. The recipient needs the source ZIP and deployment guide. No server will start.')+field('Organization','org',meta.org,'text','required maxlength=90')+field('Private hostname','host','','text','placeholder="finance.example.org" required')+field('Administrator email','email','','email','required')+box('Include the Yellow House grant list','plan',meta.org==='The Yellow House'),d=>{
+ modal('Prepare a private instance',info('This creates a settings file only. The recipient needs the source ZIP and deployment guide. No server will start.')+field('Organization','org',meta.org,'text','required maxlength=90')+field('Private hostname','host','','text','placeholder="finance.example.org" required')+field('Administrator email','email','','email','required')+box('Include the Yellow House funding list','plan',meta.org==='The Yellow House'),d=>{
  F.check(/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(d.host)&&P.emailOK(d.email),'Check hostname and email.');
  download('instance.json',JSON.stringify({org:d.org,host:d.host.toLowerCase(),admins:[d.email.toLowerCase()],viewers:[],plan:!!d.plan,team:'',aud:'',send:false},null,2))
  },'Download configuration')
@@ -1111,7 +1213,7 @@ function deploy(){
 function draw(){
  if(!editor()&&page==='Home')page='Overview';
  chrome();
- $('body').innerHTML=(offline&&meta.demo?info('<b>Demo.</b> The donors, gifts and finances are made up. The grant list is real. Try anything. Changes disappear when you reload.',true):'')+({Home:home,Overview:overview,Transactions:transactions,Budget:budget,Forecast:forecast,Report:()=>overview(true),Contacts:contacts,Donations:donations,Pledges:pledges,Grants:grants,Readiness:readiness,Find:find,Email:email,Settings:settings,Deadlines:dates,Summary:summary})[page]();
+ $('body').innerHTML=(offline&&meta.demo?info('<b>Demo.</b> The donors, gifts and finances are made up. The funding list is real. Try anything. Changes disappear when you reload.',true):'')+({Home:home,Overview:overview,Transactions:transactions,Budget:budget,Forecast:forecast,Report:()=>overview(true),Contacts:contacts,Donations:donations,Pledges:pledges,Grants:grants,Readiness:readiness,Find:find,Email:email,Settings:settings,Deadlines:dates,Summary:summary})[page]();
  $('body').querySelector?.('.subtabs .active')?.scrollIntoView({inline:'center',block:'nearest'});
  if(page==='Find')setTimeout(()=>federal(),0)
 }
@@ -1139,9 +1241,9 @@ function exportLedger(){
  download('ledger.csv',[keys.join(',').replace(/div$/,'division'),...state.rows.map(r=>keys.map(k=>k==='amount'?(r.amount/100).toFixed(2):quote(k==='div'?r.div||'shared':r[k])).join(','))].join('\r\n'))
  },'Export CSV')
 }
-const actions={div:v=>{div=v;offset=0;draw()},numbers,people:addPeople,federal:()=>federal(true),keep,copyMail,giftMonth:m=>{month=m;filter='pending';offset=0;draw()},exportLedger,analyze,go:navigate,paper,award,contactLog,task,summaryText,calendar:calendarFile,close:()=>$('modal').close(),print:()=>window.print(),entry,limit,balances,person,gift,pledge,preview,grant,draft,questions,attendance,deploy,refresh,review,
+const actions={div:v=>{div=v;offset=0;draw()},numbers,people:addPeople,federal:()=>federal(true),keep,copyMail,giftMonth:m=>{month=m;filter='pending';offset=0;draw()},exportLedger,analyze,go:navigate,paper,award,contactLog,task,summaryText,calendar:calendarFile,close:()=>$('modal').close(),print:()=>window.print(),entry,limit,balances,person,gift,pledge,preview,grant,detail,draft,questions,attendance,deploy,refresh,review,
  reset:()=>{scenario={};draw()},prev:()=>{offset-=40;draw()},next:()=>{offset+=40;draw()},blank:()=>resetDemo(false),sample:()=>resetDemo(true),
- template:()=>download('ledger-template.csv','id,date,name,category,kind,fund,amount,division\nEXAMPLE1,2026-12-01,Office supplies,Administration,expense,general,-25.99,shared\nEXAMPLE2,2026-12-02,Grant deposit,Grant,income,restricted,200.00,girls\n'),
+ template:()=>download('ledger-template.csv','id,date,name,category,kind,fund,amount,division\nEXAMPLE1,2026-12-01,Office supplies,Administration,expense,general,-25.99,shared\nEXAMPLE2,2026-12-02,Foundation deposit,Funding,income,restricted,200.00,girls\n'),
  connect:async()=>{location.href=(await api('connect',{})).url},
  sync:async()=>{toast('Pulling records for review…');await api('sync',{});await refresh();await review()}
 };
