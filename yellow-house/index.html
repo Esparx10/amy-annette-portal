@@ -243,7 +243,20 @@ dialog textarea[name=letter]{min-height:300px}
 .message p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 .message .actions{flex-wrap:wrap;align-items:center}
 .break{overflow-wrap:anywhere}
+.job{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px;justify-items:start}
+.job:first-child{border-top:0}
+.job .row,.job .bar{width:100%}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--muted);padding:10px 0}
+.note{white-space:pre-line;overflow-wrap:anywhere}
 @media(max-width:640px){.intake{grid-template-columns:minmax(0,1fr)}.subtabs{flex-wrap:wrap}}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;margin:14px 0 6px}
+.filters input{grid-column:1/-1;width:100%}
+.filters label{min-width:0}
+.filters select{width:100%}
+.count{margin:8px 0;color:var(--muted)}
+@media(max-width:640px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.filters{display:none}}
 .perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:12px}
 .perk{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .perk p{margin:0;color:var(--ink)}
@@ -758,6 +771,24 @@ function parsePeople(text){
  }
  return {list,skipped}
 }
+// Search by name, email or phone. Phone numbers match with or without dashes and spaces.
+function finds(q,p,...more){
+ const t=String(q||'').trim().toLowerCase();if(!t)return true;
+ const d=digits(t);
+ return [p.name,p.email,p.phone,...more].join(' ').toLowerCase().includes(t)||(d.length>=3&&!/[a-z@]/.test(t)&&digits(p.phone).includes(d))
+}
+const byName=(a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base',numeric:true});
+// One row per person with giving totals, filtered and sorted. Only confirmed gifts count.
+function donorList(s,{q='',type='',give='',reach='',sort='name'}={},today=''){
+ const sums=new Map(),year=today.slice(0,4),before=String(+year-1);
+ for(const g of s.gifts)if(g.reviewed){const r=sums.get(g.person)||{given:0,gifts:0,latest:'',years:new Set()};r.given+=g.amount;r.gifts++;if(g.date>r.latest)r.latest=g.date;r.years.add(g.date.slice(0,4));sums.set(g.person,r)}
+ const pledged=new Set(s.pledges.map(p=>p.person));
+ const rows=s.people.map(p=>{const r=sums.get(p.id)||{given:0,gifts:0,latest:'',years:new Set()};return {p,...r,type:r.gifts?'Donor':pledged.has(p.id)||p.pledged?'Pledged before':'Prospect',last:lastContact(p)||''}});
+ const giving={none:r=>!r.gifts,year:r=>r.years.has(year),lapsed:r=>r.years.has(before)&&!r.years.has(year),under:r=>r.given>0&&r.given<100000,k1:r=>r.given>=100000,k5:r=>r.given>=500000};
+ const contact={phone:r=>!!r.p.phone,email:r=>!!r.p.email,texts:r=>r.p.textOK===true,nophone:r=>!r.p.phone,noemail:r=>!r.p.email};
+ const order={name:()=>0,nameZ:(a,b)=>-byName(a.p,b.p),most:(a,b)=>b.given-a.given,least:(a,b)=>a.given-b.given,recent:(a,b)=>b.latest.localeCompare(a.latest),quiet:(a,b)=>a.last.localeCompare(b.last)};
+ return rows.filter(r=>finds(q,r.p)&&(!type||r.type===type)&&(!giving[give]||giving[give](r))&&(!contact[reach]||contact[reach](r))).sort((a,b)=>(order[sort]||order.name)(a,b)||byName(a.p,b.p))
+}
 function relation(s,id){return s.gifts.some(g=>g.person===id&&g.reviewed)?'Donor':s.pledges.some(p=>p.person===id)||s.people.find(p=>p.id===id)?.pledged?'Pledged before':'Prospect'}
 // Messages people send the house, by phone, email or text. A person types or pastes them in.
 const intakeWays=['Call','Email','Text'],intakeAbout=['Giving','Fundraising','Volunteering','Visit or event','Asking about the program','Other'];
@@ -774,6 +805,33 @@ function parseMessage(raw){
  return {name:name.includes('@')?'':name.slice(0,100),email:find(head.from)||find(said),phone:((said.match(/\+?[\d(][\d\s().-]{8,}\d/)||[''])[0]).trim().slice(0,50),note:[head.subject,said].filter(Boolean).join('\n').slice(0,600)}
 }
 const samePerson=(p,m)=>!!(m.email&&p.email.toLowerCase()===m.email.toLowerCase()||digits(m.phone).length===10&&digits(p.phone)===digits(m.phone));
+// Adds an incoming message. STOP always wins, and a known donor is matched by phone or email.
+function takeIn(s,r,said=r.note){
+ const stop=r.how!=='Call'&&stopWord(said.split('\n').at(-1)),who=s.people.filter(p=>samePerson(p,r));
+ if(stop){Object.assign(r,{done:true,nextDate:'',about:'Other'});for(const p of who)if(r.how==='Text')p.textOK=false;else p.blocked=true}
+ if(who[0]&&r.about!=='Asking about the program'){r.person=who[0].id;if((who[0].log||[]).length<300)(who[0].log??=[]).push({date:r.date,how:r.how,note:('They wrote or called: '+r.note).slice(0,300)})}
+ (s.intake??=[]).push(r);return stop
+}
+// Checked again right before every single message leaves.
+function mayReceive(s,channel,item){
+ if(item.person){const p=s.people.find(p=>p.id===item.person);return !!p&&(channel==='text'?p.textOK===true&&smsNumber(p.phone)===item.to:!!p.email&&!p.blocked&&p.email===item.to)}
+ if(item.intake){
+  const list=s.intake||[],i=list.findIndex(m=>m.id===item.intake),m=list[i];if(!m)return false;
+  const how=channel==='text'?'Text':'Email',mine=channel==='text'?smsNumber(m.phone):m.email;
+  if(mine!==item.to||(channel==='text'&&m.how!=='Text'))return false;
+  if(channel==='email'&&s.people.some(p=>p.blocked&&p.email.toLowerCase()===m.email.toLowerCase()))return false;
+  return !list.slice(i).some(x=>x.how===how&&samePerson(x,m)&&stopWord(x.note.split('\n').at(-1)))
+ }
+ return item.test===true
+}
+// Texts go out 9 AM to 8 PM. Nothing goes out from Friday 3 PM until Sunday. Yom Tov is up to the staff.
+function quietNow(channel,now){
+ const part=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',hourCycle:'h23'}).formatToParts(now).map(p=>[p.type,p.value])),h=+part.hour;
+ if(part.weekday==='Sat'||part.weekday==='Fri'&&h>=15)return 'Nothing is sent from Friday 3 PM until Sunday.';
+ if(channel==='text'&&(h<9||h>=20))return 'Texts go out between 9 AM and 8 PM.';
+ return ''
+}
+const unfinished=t=>/\[[^\]]+\]|\{link\}|\{org\}/.test(t);
 // Texts are sent one at a time from the staff member's own phone, only to people who said yes.
 const smsNumber=v=>{const d=digits(v);return d.length===10?'+1'+d:''};
 const smsLetters={
@@ -854,7 +912,7 @@ function outbox(s,today,org,sent){
  return queue
 }
 function viewerState(state){return {gifts:[],rows:state.rows.map(({date,amount,category,kind,fund,div},i)=>({id:String(i),date,category,kind,fund,amount,...(div?{div}:{}),name:'Ledger entry'})),budgets:state.budgets,cash:state.cash}}
-return {intakeWays,intakeAbout,digits,stopWord,parseMessage,samePerson,smsNumber,smsLetters,perks,perkNo,perkStages,checked,details,past,places,serve,letter,contactWays,day,paperState,needs,lacking,clean,lastContact,deadlines,calendar,rate,divisions,estimate,average,prepare,upgrade,fit,group,terms,pickFederal,parsePeople,relation,letters,viewerState,outbox,seeds,questions,docs,stages,initial,validate,balance,status,message,hold,emailOK,dateOK}
+return {finds,byName,donorList,takeIn,mayReceive,quietNow,unfinished,intakeWays,intakeAbout,digits,stopWord,parseMessage,samePerson,smsNumber,smsLetters,perks,perkNo,perkStages,checked,details,past,places,serve,letter,contactWays,day,paperState,needs,lacking,clean,lastContact,deadlines,calendar,rate,divisions,estimate,average,prepare,upgrade,fit,group,terms,pickFederal,parsePeople,relation,letters,viewerState,outbox,seeds,questions,docs,stages,initial,validate,balance,status,message,hold,emailOK,dateOK}
 })();
 if(typeof module!=='undefined')module.exports=Program;
 </script><script>(()=>{
@@ -931,7 +989,8 @@ async function update(fn,msg='Saved'){
  draw();toast(msg+(offline?' · This tab only':''))
 }
 const change=(k,r)=>{const prev=month;if(r.date)month=r.date.slice(0,7);else if(k==='attendance')month=r.id.slice(0,7);return update(s=>{let i=s[k].findIndex(x=>x.id===r.id);if(i<0)s[k].push(r);else s[k][i]=r}).catch(err=>{month=prev;throw err})};
-function navigate(p){page=p;offset=0;filter=kind='';draw();window.scrollTo(0,0)}
+let view={};
+function navigate(p){page=p;offset=0;filter=kind='';view={};draw();window.scrollTo(0,0)}
 const names={Home:'Home',Deadlines:'All dates',Summary:'Summary',Overview:'Money',Transactions:'Transactions',Budget:'Budget',Forecast:'Forecast',Report:'Board report',Donations:'Gifts',Contacts:'Donors',Pledges:'Pledges',Grants:'Funding',Readiness:'Preparation',Find:'Find more',Savings:'Discounts',Inbox:'Messages',Email:'Email & text',Settings:'Setup'};
 // Four sections. Every page belongs to one of them, except Setup.
 const money=[['Overview','Overview'],['Transactions','Transactions'],['Budget','Budget'],['Forecast','Forecast'],['Report','Board report']];
@@ -1043,6 +1102,11 @@ function paged(headers,rows){
  if(offset>=rows.length)offset=0;
  return table(headers,rows.slice(offset,offset+40))+(rows.length>40?`<div class="row"><small>${offset+1}–${Math.min(offset+40,rows.length)} of ${rows.length}</small><div class="actions">${offset?btn('Previous','prev'):''}${offset+40<rows.length?btn('Next','next'):''}</div></div>`:'')
 }
+// Search box, filters and sort above a list. Choices reset when you leave the page.
+function filters(hint,...picks){
+ const on=filter||Object.values(view).some(Boolean);
+ return '<div class="filters"><input type="search" id="search" aria-label="'+esc(hint)+'" placeholder="'+esc(hint)+'" value="'+esc(filter)+'">'+picks.map(([key,title,list,now])=>'<label>'+title+'<select data-view="'+key+'">'+options(list,now||view[key]||'')+'</select></label>').join('')+(on?btn('Clear','clearView','link'):'')+'</div>'
+}
 function transactions(){
  let list=F.monthly(scope(),month).filter(r=>(!kind||kind===r.kind)&&matches(r.name,r.category,r.fund,r.id)).sort((a,b)=>b.date.localeCompare(a.date));
  return top('Transactions','Enter signed amounts. Expenses are negative. Transfers and card payments are excluded from totals.',monthPick()+add('Entry','entry')+(editor()?btn('Export CSV','exportLedger'):''))+divs()+
@@ -1085,13 +1149,18 @@ function forecast(){
 }
 // Keep the gift register isolated from ledger totals.
 function contacts(){
- const totals=new Map();for(let g of state.gifts)if(g.reviewed)totals.set(g.person,(totals.get(g.person)||0)+g.amount);
- const type=new Map(state.people.map(p=>[p.id,P.relation(state,p.id)])),count=t=>[...type.values()].filter(v=>v===t).length;
+ const all=P.donorList(state,{},today()),count=t=>all.filter(r=>r.type===t).length,rows=P.donorList(state,{...view,q:filter},today());
  const due=state.people.filter(p=>p.nextDate&&p.nextDate<=P.day(today(),7)).sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
  return top('Donors','People who gave, people who pledged before, and new people to ask.',btn('Add many','people')+add('Person','person'))+
  card('Contact this week',due.map(p=>`<div class="line step"><div class="grow"><b>${esc(p.name)}</b><br><small>${esc(p.nextStep||'Follow up')} · ${inDays(p.nextDate)}${p.phone?' · '+esc(p.phone):''}</small></div>${p.phone?`<a class="write call" href="tel:${esc(p.phone.replace(/[^\d+]/g,''))}">Call</a>`:''}${btn('Log it','contactLog','primary',p.id)}</div>`).join('')||'<p>No one is waiting. Open a person and pick a next step to see them here.</p>',due.length?tag(due.length+''):'')+
  stats(stat('Donors',count('Donor'),'Gave a confirmed gift','Donations'),stat('Pledged before',count('Pledged before'),'No confirmed gift yet','Pledges'),stat('New people',count('Prospect'),'Not asked or no pledge','Contacts'))+
- card('Everyone',paged(['Name','Type','Given','Last contact','Next step',''],state.people.filter(p=>matches(p.name,p.email,p.phone,type.get(p.id))).map(p=>['<b>'+esc(p.name)+'</b><br><small>'+esc(p.email||p.phone||'No email')+'</small>',tag(type.get(p.id),type.get(p.id)==='Donor'?'ok':''),usd(totals.get(p.id)||0),plain(P.lastContact(p))||'Never',p.nextDate?esc(p.nextStep||'Follow up')+'<br><small>'+when(p.nextDate)+'</small>':'None',btn('Log','contactLog','link',p.id)+' '+btn('Open','person','link',p.id)])),search())
+ card('Everyone',filters('Search name, phone or email',
+  ['type','Type',[['','Everyone'],['Donor','Donors'],['Pledged before','Pledged before'],['Prospect','New people']]],
+  ['give','Donations',[['','Any amount'],['year','Gave this year'],['lapsed','Gave last year, not this year'],['under','Under $1,000'],['k1','$1,000 or more'],['k5','$5,000 or more'],['none','No donations yet']]],
+  ['reach','Contact info',[['','Any'],['phone','Has a phone'],['email','Has an email'],['texts','Said yes to texts'],['nophone','No phone'],['noemail','No email']]],
+  ['sort','Sort by',[['','Name, A to Z'],['nameZ','Name, Z to A'],['most','Gave the most'],['least','Gave the least'],['recent','Newest gift'],['quiet','Longest since contact']]])+
+ '<p class="count">'+rows.length+' of '+all.length+' people · '+usd(rows.reduce((n,r)=>n+r.given,0))+' given</p>'+
+ paged(['Name','Type','Given','Last contact','Next step',''],rows.map(({p,type,given,gifts,latest})=>['<b>'+esc(p.name)+'</b><br><small>'+([p.phone,p.email].filter(Boolean).map(esc).join('<br>')||'No phone or email')+'</small>',tag(type==='Prospect'?'New':type,type==='Donor'?'ok':''),usd(given)+(gifts?'<br><small>'+gifts+(gifts===1?' gift':' gifts')+' · last '+when(latest)+'</small>':''),plain(P.lastContact(p))||'Never',p.nextDate?esc(p.nextStep||'Follow up')+'<br><small>'+when(p.nextDate)+'</small>':'None',btn('Log','contactLog','link',p.id)+' '+btn('Open','person','link',p.id)])),tag(rows.length+''))
 }
 const nextFields=p=>`<div class="pair">${field('Next step','nextStep',p.nextStep,'text','maxlength=160 placeholder="Call about a visit"')}${field('When','nextDate',p.nextDate,'date')}</div>`;
 const history=p=>(p.log||[]).length?`<fieldset><legend>Past contact</legend>${[...p.log].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).map(l=>`<div><b>${when(l.date)} · ${esc(l.how)}</b><br><small>${esc(l.note)}</small></div>`).join('')}</fieldset>`:'';
@@ -1114,9 +1183,19 @@ function person(id){
 }
 function donations(){
  let gifts=scope().gifts.filter(g=>g.date.startsWith(month)),confirmed=gifts.filter(g=>g.reviewed),pending=state.gifts.filter(g=>!g.reviewed);
+ const time=view.time||(filter?'all':'month'),pool=scope().gifts,shown=(time==='month'?gifts:pool.filter(g=>time==='all'||g.date.startsWith(month.slice(0,4)))).filter(g=>P.finds(filter,contact(g.person),g.source,g.memo)&&(!view.source||g.source===view.source)&&(!view.fund||g.fund===view.fund)&&(!view.state||(view.state==='ok')===!!g.reviewed));
+ const name=g=>contact(g.person),order={old:(a,b)=>a.date.localeCompare(b.date),big:(a,b)=>b.amount-a.amount,small:(a,b)=>a.amount-b.amount,name:(a,b)=>P.byName(name(a),name(b))};
+ shown.sort((a,b)=>(order[view.sort]?.(a,b)||0)||b.date.localeCompare(a.date));
  return top('Gifts','Gift list only. Record deposits in the ledger separately.',monthPick()+add('Record gift','gift'))+divs()+
  stats(stat('Confirmed gifts',usd(F.sum(confirmed)),confirmed.length+' donations'),stat('Restricted',usd(F.sum(confirmed.filter(g=>g.fund==='restricted')))),stat('Awaiting review',pending.length,'Across all months'))+
- (pending.length?info('Unconfirmed payments by month · '+[...new Set(pending.map(g=>g.date.slice(0,7)))].sort().reverse().map(m=>btn(esc(label(m)),'giftMonth','link',m)).join(' &nbsp; '),true):'')+card('Gift register',paged(['Date','Donor','Division','Source','Fund','Amount','Status',''],gifts.sort((a,b)=>b.date.localeCompare(a.date)).filter(g=>matches(contact(g.person).name,g.source,g.memo,g.reviewed?'confirmed':'pending')).map(g=>[g.date,esc(contact(g.person).name),divName[g.div||'shared'],esc(g.source),fundName(g.fund),usd(g.amount),g.reviewed?tag('Confirmed','ok'):tag('Review','warn'),btn('Open','gift','link',g.id)])),search())+
+ (pending.length?info('Unconfirmed payments by month · '+[...new Set(pending.map(g=>g.date.slice(0,7)))].sort().reverse().map(m=>btn(esc(label(m)),'giftMonth','link',m)).join(' &nbsp; '),true):'')+card('Gift register',filters('Search donor name, phone or email',
+  ['time','Dates',[['month','This month only'],['year','All of '+month.slice(0,4)],['all','All dates']],time],
+  ['source','Source',[['','All sources'],...[...new Set(pool.map(g=>g.source))].sort().map(v=>[v,v])]],
+  ['fund','Fund',[['','All funds'],...[...new Set(pool.map(g=>g.fund))].sort().map(v=>[v,fundName(v)])]],
+  ['state','Status',[['','All'],['ok','Confirmed'],['wait','Needs review']]],
+  ['sort','Sort by',[['','Newest first'],['old','Oldest first'],['big','Largest first'],['small','Smallest first'],['name','Donor name, A to Z']]])+
+ '<p class="count">'+shown.length+(shown.length===1?' gift':' gifts')+' · '+usd(F.sum(shown))+'</p>'+
+ paged(['Date','Donor','Division','Source','Fund','Amount','Status',''],shown.map(g=>[g.date,esc(name(g).name)+(name(g).phone?'<br><small>'+esc(name(g).phone)+'</small>':''),divName[g.div||'shared'],esc(g.source),fundName(g.fund),usd(g.amount),g.reviewed?tag('Confirmed','ok'):tag('Review','warn'),btn('Open','gift','link',g.id)])))+
  info('Zeffy payments require confirmation before they count as gifts. Exclude tickets, refunded payments and duplicates. '+go('Review sync →','Settings'))
 }
 function gift(id){
@@ -1129,7 +1208,7 @@ function pledges(){
  let list=state.pledges.filter(inDiv),late=list.filter(p=>P.status(state,p,today())==='Overdue');
  return top('Pledges','Only promises with a due date are tracked here.',add('Pledge','pledge'))+divs()+
  stats(stat('Open balance',usd(list.filter(p=>!p.closed).reduce((a,p)=>a+P.balance(state,p),0))),stat('Overdue',usd(late.reduce((a,p)=>a+P.balance(state,p),0)),late.length+' overdue pledges'),stat('Email delivery',meta.mail?'Enabled':'Off','One reminder per pledge'))+
- card('Pledge register',paged(['Donor','Due','Pledged','Balance','Status','Email',''],list.filter(p=>matches(contact(p.person).name,P.status(state,p,today()))).map(p=>[btn(esc(contact(p.person).name),'pledge','link',p.id),p.due,usd(p.amount),usd(P.balance(state,p)),tag(P.status(state,p,today()),late.includes(p)?'warn':''),esc(meta.sent[p.id]||P.hold(state,p,today())||(meta.mail?'Scheduled':'Dry run')),btn('Preview','preview','link',p.id)])),search())+
+ card('Pledge register',paged(['Donor','Due','Pledged','Balance','Status','Email',''],list.filter(p=>P.finds(filter,contact(p.person),P.status(state,p,today()))).map(p=>[btn(esc(contact(p.person).name),'pledge','link',p.id),p.due,usd(p.amount),usd(P.balance(state,p)),tag(P.status(state,p,today()),late.includes(p)?'warn':''),esc(meta.sent[p.id]||P.hold(state,p,today())||(meta.mail?'Scheduled':'Dry run')),btn('Preview','preview','link',p.id)])),search())+
  info('To schedule, record permission in the donor profile and select automatic reminders on the pledge. Review unallocated gifts before sending. Record STOP replies using Do not email.',true)
 }
 function pledge(id){
@@ -1278,7 +1357,7 @@ function keep(id){
  return update(s=>{if(!s.grants.some(g=>g.id==='fed'+id))s.grants.push({id:'fed'+id,name:h.title.slice(0,100),ask:0,award:0,window:h.soon?'Watch':h.close?'Closes '+h.close:'Verify date',due:h.soon?'':h.close,stage:'Research',owner:'',next:'Read the rules and confirm a small New York nonprofit can apply.',who:'both',url:'https://www.grants.gov/search-results-detail/'+id})},'Added to your list')
 }
 const noLink='[Add your donation link]',fillLink=t=>t.replaceAll('{link}',state.give?.link||noLink);
-const unfinished=t=>/\[[^\]]+\]/.test(t);
+const unfinished=P.unfinished;
 const phoneLink=(kind,phone,body='')=>P.smsNumber(phone)?kind+':'+P.smsNumber(phone)+(body?'?&body='+encodeURIComponent(body):''):'';
 // Messages that came in. Staff log a call, or paste an email or text.
 function inbox(){
@@ -1289,7 +1368,7 @@ function inbox(){
  card('To answer',open.map(m=>{
   const call=phoneLink('tel',m.phone),text=phoneLink('sms',m.phone,'Hi '+m.name+', this is '+meta.org+'. Thank you for your message. '),mailTo_=m.email?composeLink(mail?.app||'gmail',{to:m.email,subject:'Your message to '+meta.org,body:'Hello '+m.name+',\n\nThank you for contacting '+meta.org+'.\n\n[Write your answer here]\n\nWith appreciation,\n'+meta.org}):'';
   return '<div class="message"><div class="row"><b>'+esc(m.name)+'</b>'+tag(m.how+' · '+m.about)+'</div><p>'+esc(m.note||'No note')+'</p><small>Came in '+when(m.date)+(m.nextDate?' · Answer by '+when(m.nextDate):'')+'</small><div class="actions">'+
-  (call?'<a class="write" href="'+esc(call)+'">Call</a><a class="write" href="'+esc(text)+'">Text</a>':'')+(mailTo_?'<a class="write" href="'+esc(mailTo_)+'" target="_blank" rel="noreferrer">Email</a>':'')+btn('Done','intakeDone','',m.id)+btn('Open','intake','link',m.id)+
+  (replyBy(m)&&canSend(replyBy(m))?btn('Reply','answer','primary',m.id):'')+(call?'<a class="write" href="'+esc(call)+'">Call</a>':'')+(call&&!canSend('text')?'<a class="write" href="'+esc(text)+'">Text</a>':'')+(mailTo_&&!canSend('email')?'<a class="write" href="'+esc(mailTo_)+'" target="_blank" rel="noreferrer">Email</a>':'')+btn('Done','intakeDone','',m.id)+btn('Open','intake','link',m.id)+
   (!m.person&&m.about!=='Asking about the program'?btn('Add to donors','intakePerson','link',m.id):'')+'</div></div>'}).join('')||'<p>No one is waiting for an answer.</p>',tag(open.length+''))+
  (done.length?card('Answered',done.slice(0,30).map(m=>'<div class="line"><div class="grow"><b>'+esc(m.name)+'</b><br><small>'+when(m.date)+' · '+esc(m.how+' · '+m.about)+'</small></div>'+btn('Open','intake','link',m.id)+'</div>').join('')):'')
 }
@@ -1306,17 +1385,63 @@ function intake(v){
   const r={id:old?old.id:uid(),date:d.date,how,about:d.about,phone:(d.phone||p.phone).trim(),email:(d.email||p.email).trim().toLowerCase(),note:(d.note||p.note).replace(/\r/g,'').trim().slice(0,600),nextDate:d.nextDate||'',done:!!d.done};
   r.name=(d.name||p.name||r.email||r.phone).trim();
   F.check(r.name,'Add a name, phone or email so someone can answer.');
-  const stop=paste&&P.stopWord((p.note||'').split('\n').at(-1)),known=state.people.find(x=>P.samePerson(x,r));
-  if(old?.person)r.person=old.person;else if(known&&r.about!=='Asking about the program')r.person=known.id;
-  if(stop){r.done=true;r.nextDate='';r.about='Other'}
-  return update(s=>{
-   s.intake??=[];const i=s.intake.findIndex(x=>x.id===r.id);if(i<0)s.intake.push(r);else s.intake[i]=r;
-   if(stop)for(const x of s.people)if(P.samePerson(x,r)){if(how==='Text')x.textOK=false;else x.blocked=true}
-   const x=!old&&r.person&&s.people.find(x=>x.id===r.person);if(x&&(x.log||[]).length<300)(x.log??=[]).push({date:r.date,how,note:('They wrote or called: '+r.note).slice(0,300)})
-  },stop?(known?'Saved. We will not '+(how==='Text'?'text':'email')+' them again.':'Saved. No donor has this '+(how==='Text'?'phone number':'email')+'.'):'Saved')
+  if(old){if(old.person)r.person=old.person;return update(s=>{s.intake[s.intake.findIndex(x=>x.id===r.id)]=r})}
+  const stop=paste&&P.stopWord((p.note||'').split('\n').at(-1)),known=state.people.some(x=>P.samePerson(x,r));
+  return update(s=>{P.takeIn(s,{...r},paste?p.note:r.note)},stop?(known?'Saved. We will not '+(how==='Text'?'text':'email')+' them again.':'Saved. No donor has this '+(how==='Text'?'phone number':'email')+'.'):'Saved')
  })
 }
 const intakeDone=id=>update(s=>{const m=s.intake.find(m=>m.id===id);m.done=true},'Marked as answered');
+// Sending from inside the app. In the demo it only shows what would happen.
+const canSend=c=>offline||(c==='text'?meta.texting:meta.emailing);
+const chosenFor=c=>c==='text'?textTo().filter(p=>!sms.off.includes(p.id)):mailTo().filter(p=>!mail.off.includes(p.id));
+async function push(route,data,items){
+ if(offline)meta.jobs=[{id:uid(),at:new Date().toISOString(),channel:data.channel,subject:data.subject||'',items:items.map(name=>({name,status:'Demo'}))},...meta.jobs||[]].slice(0,5);
+ else{unpack(await api(route,{...data,rev:meta.rev}));watch(2000)}
+ draw();toast(offline?'Demo only. Nothing was sent.':'Sending now')
+}
+function sendNow(c){
+ readMail();readText();const list=chosenFor(c),text=c==='text'?sms.body:mail.body,subject=c==='text'?'':mail.subject,key=uid();
+ F.check(list.length,'Choose people first.');F.check(!P.unfinished(subject+text),'Finish the parts in [brackets] first.');
+ const n=list.length+(list.length===1?' person':' people');
+ modal('Send this '+(c==='text'?'text':'email')+' to '+n+'?',(offline?info('This is the demo. Nothing will be sent.',true):'')+'<p>This is what <b>'+esc(list[0].name)+'</b> gets:</p>'+(subject?'<h3>'+esc(subject.replaceAll('{name}',list[0].name))+'</h3>':'')+'<p class="note">'+esc(text.replaceAll('{name}',list[0].name))+'</p>'+(c==='email'?'<small>The house’s address and “reply STOP” are added at the end.</small>':''),()=>push('send',{channel:c,key,subject,body:text,ids:list.map(p=>p.id)},list.map(p=>p.name)),'Send now')
+}
+const replyBy=m=>m.how==='Text'&&P.smsNumber(m.phone)?'text':m.email?'email':'';
+function answer(id){
+ const m=(state.intake||[]).find(m=>m.id===id),c=m&&replyBy(m);if(!c)return;const key=uid();
+ modal('Reply to '+esc(m.name),(offline?info('This is the demo. Nothing will be sent.',true):'')+'<p class="note">'+esc(m.note)+'</p>'+(c==='email'?field('Subject','subject','Your message to '+meta.org,'text','maxlength=200 required'):'')+area('Your reply','body',c==='text'?'Hi '+m.name+', this is '+meta.org+'. ':'Hello '+m.name+',\n\nThank you for contacting '+meta.org+'.\n\n',c==='text'?480:1500),d=>push('reply',{channel:c,key,subject:d.subject||'',body:d.body.replace(/\r/g,''),id},[m.name]),'Send '+c)
+}
+function trial(c){
+ const key=uid();
+ modal(c==='text'?'Send a test text':'Send a test email',field(c==='text'?'Your phone number':'Your email','to','',c==='text'?'tel':'email','required'),d=>push('trial',{channel:c,key,to:d.to},['Test']),'Send test')
+}
+const haltNow=async()=>{unpack(await api('halt',{}));draw();toast('Stopping. The one going out now may still arrive.')};
+function jobList(){
+ return (meta.jobs||[]).slice(0,5).map(j=>{
+  const n=s=>j.items.filter(i=>i.status===s).length,sent=n('Sent'),all=j.items.length,left=j.items.filter(i=>!['Sent','Waiting','Sending','Demo'].includes(i.status)),why={Failed:'did not go through',Check:'not sure, check before sending again',Stopped:'stopped',Skipped:'asked not to get these'};
+  return '<div class="job"><div class="row"><b>'+(j.channel==='text'?'Text':esc(j.subject||'Email'))+'</b>'+tag(j.items[0].status==='Demo'?'Demo · not sent':sent+' of '+all+' sent',sent===all?'ok':'')+'</div><small>'+new Date(j.at).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/New_York'})+(j.items[0].status==='Demo'?' · '+all+(all===1?' person':' people'):'')+'</small>'+
+  (j.running?'<div class="bar"><i style="width:'+Math.round(100*(all-n('Waiting'))/all)+'%"></i></div>'+btn('Stop','haltNow'):'')+
+  left.slice(0,20).map(i=>'<div><small><b>'+esc(i.name)+'</b>: '+why[i.status]+'</small></div>').join('')+'</div>'}).join('')||'<p>Nothing sent yet.</p>'
+}
+const sentCard=()=>card('Sent from the app','<div id="jobs">'+jobList()+'</div>');
+let watching;
+function watch(ms=20000){
+ clearTimeout(watching);if(offline||!editor())return;
+ watching=setTimeout(async()=>{
+  let busy=false;
+  try{
+   const p=await api('pulse');busy=p.jobs.some(j=>j.running);meta.jobs=p.jobs;if($('jobs'))$('jobs').innerHTML=jobList();
+   if(p.rev!==meta.rev&&!saving){const before=(state.intake||[]).length;unpack(await api('state'));if((state.intake||[]).length>before)toast('New message in Messages');if(!$('modal').open&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){readMail();readText();draw()}}
+  }catch{}
+  watch(busy?2000:20000)
+ },ms)
+}
+// The list of people and the Send button, the same for email and text.
+function sendCard(c,list,off,ready,hand){
+ const chosen=list.filter(p=>!off.includes(p.id)),key=c==='text'?'sms':'mail';
+ return card('2. Send',(ready?'':info('Finish the parts in [brackets] first.',true))+(canSend(c)?'':info('Sending is not connected yet. '+go('See Setup','Settings'),true))+
+ (list.length?'<div class="actions all">'+(ready&&canSend(c)&&chosen.length?btn('Send to '+chosen.length+(chosen.length===1?' person':' people'),'sendNow','primary big',c):'')+'</div>'+
+ list.map(p=>'<div class="line person"><label><input type="checkbox" data-'+key+'="who" value="'+esc(p.id)+'" '+(off.includes(p.id)?'':'checked')+'><span><b>'+esc(p.name)+'</b><small>'+esc(c==='text'?p.phone:p.email)+((c==='text'?p.texted:p.emailed)?' · last '+when(c==='text'?p.texted:p.emailed):'')+'</small></span></label></div>').join('')+(ready&&hand?'<details><summary>Send by hand instead</summary>'+hand+'</details>':''):'<div class="empty">'+(c==='text'?'No one in this group has said yes to texts yet.':'No one here with an email yet.')+'</div>'+(c==='text'?'':btn('Add many people','people','primary'))))
+}
 function intakePerson(id){
  const m=(state.intake||[]).find(m=>m.id===id);if(!m)return;
  const known=state.people.find(p=>P.samePerson(p,m)),pid=known?known.id:uid();
@@ -1340,12 +1465,13 @@ const textTo=()=>state.people.filter(p=>p.textOK&&P.smsNumber(p.phone)&&(sms.gro
 function texts(){
  const list=textTo(),waiting=state.people.filter(p=>P.smsNumber(p.phone)&&!p.textOK).length,ready=!unfinished(sms.body);
  const sel=(id,t,key,opts,v)=>'<label>'+t+'<select id="'+id+'" data-sms="'+key+'">'+options(opts,v)+'</select></label>';
- return top('Email & text','Write once, then text people one at a time from your own phone.',btn('Add many people','people'))+sendSwitch()+
+ return top('Email & text','Write once, choose people and press Send.',btn('Add many people','people'))+sendSwitch()+
  grid(card('1. Your text','<div class="form">'+sel('smsgroup','Who is it for?','group',[['all','Everyone who said yes'],['Pledged before','Pledged before'],['Donor','Donors'],['Prospect','New people']],sms.group)+sel('smstpl','Start from','tpl',Object.entries(P.smsLetters).map(([k,v])=>[k,v[0]]),sms.tpl)+'<label>Text<textarea id="smsbody" data-sms="text" rows="7" maxlength="480">'+esc(sms.body)+'</textarea></label><small>{name} becomes each person’s name. Short texts work best.</small></div>',btn('Copy text','copyText')),
- card('2. Send',(ready?'':info('Finish the parts in [brackets] first.',true))+(list.length?'<p>'+list.length+(list.length===1?' person':' people')+' said yes to texts. Each button opens a ready text on your phone. You press send.</p>'+list.map(p=>'<div class="line person"><div class="grow"><b>'+esc(p.name)+'</b><br><small>'+esc(p.phone)+(p.texted?' · last opened '+p.texted:'')+'</small></div>'+(ready?'<a class="write" href="'+esc(phoneLink('sms',p.phone,sms.body.replaceAll('{name}',p.name)))+'" data-texted="'+esc(p.id)+'">Text</a>':'')+'</div>').join(''):'<div class="empty">No one in this group has said yes to texts yet.</div>')+
- (waiting?'<small>'+waiting+(waiting===1?' person has':' people have')+' a phone number but no yes for texts. Ask first, then check the box on their page.</small>':'')))+
+ sendCard('text',list,sms.off,ready,list.map(p=>'<div class="line"><span class="grow">'+esc(p.name)+'</span><a class="write" href="'+esc(phoneLink('sms',p.phone,sms.body.replaceAll('{name}',p.name)))+'" data-texted="'+esc(p.id)+'">Text</a></div>').join('')))+
+ (waiting?info(waiting+(waiting===1?' person has':' people have')+' a phone number but no yes for texts. Ask first, then check the box on their page.'):'')+
+ sentCard()+
  linkCard()+
- info('<b>Before you text:</b> only people who said yes. Send between 9 AM and 8 PM, never on Shabbos or Yom Tov. If someone answers STOP, paste it in Messages and the app stops texting them.')+
+ info('<b>Before you text:</b> only people who said yes. The app sends from 9 AM to 8 PM and stops for Shabbos. Please do not send on Yom Tov. If someone answers STOP, the app stops texting them.')+
  card('Let people give by text','<p>With Zeffy’s free tool, people text a word you choose and get your donation page back.</p>','<a class="write" href="https://www.zeffy.com/feature/text-to-donate" target="_blank" rel="noreferrer">See how ↗</a>')
 }
 async function copyText(){readText();try{await navigator.clipboard.writeText(sms.body);toast('Text copied')}catch{modal('Copy this text',area('Text','list',sms.body,480))}}
@@ -1366,10 +1492,10 @@ function email(){
  const ready=!unfinished(mail.subject+mail.body);
  const list=mailTo(),chosen=list.filter(p=>!mail.off.includes(p.id)),greet=n=>mail.body.replaceAll('{name}',n),group=chosen.slice(0,40);
  const sel=(id,t,key,opts,v)=>`<label>${t}<select id="${id}" data-mail="${key}">${options(opts,v)}</select></label>`;
- return top('Email & text','Write once, then send from your own email account.',btn('Add many people','people'))+sendSwitch()+
- grid(card('1. Your message',`<div class="form">${sel('mailgroup','Who is it for?','group',[['Pledged before','Pledged before'],['Donor','Donors'],['Prospect','New people'],['all','Everyone']],mail.group)}${sel('mailtpl','Start from','tpl',Object.entries(P.letters).map(([k,v])=>[k,v[0]]),mail.tpl)}<label>Subject<input id="mailsubject" data-mail="text" value="${esc(mail.subject)}" maxlength="200"></label><label>Message<textarea id="mailbody" data-mail="text" rows="11" maxlength="1500">${esc(mail.body)}</textarea></label><small>{name} becomes each person’s name.</small>${sel('mailapp','Send from','app',[['gmail','Gmail'],['outlook','Outlook'],['app','My phone or computer’s mail app']],mail.app)}</div>`),
- card('2. Send',(ready?'':info('Finish the parts in [brackets] first.',true))+(list.length?`<p>${chosen.length} of ${list.length} chosen. Each button opens a ready email. You press send.</p>`+list.map(p=>`<div class="line person"><label><input type="checkbox" data-mail="who" value="${esc(p.id)}" ${mail.off.includes(p.id)?'':'checked'}><span><b>${esc(p.name)}</b><small>${esc(p.email)}${p.emailed?' · last opened '+p.emailed:''}</small></span></label>${ready?`<a class="write" href="${esc(mailLink([p],greet(p.name)))}" data-sent="${esc(p.id)}" target="_blank" rel="noreferrer">Write</a>`:''}</div>`).join('')+
- (ready&&chosen.length>1?`<div class="actions all"><a class="write" href="${esc(mailLink(group,greet('friend')))}" data-sent="${esc(group.map(p=>p.id).join(' '))}" target="_blank" rel="noreferrer">One email to ${group.length===chosen.length?'all '+group.length:'the first '+group.length}</a>${btn('Copy addresses','copyMail')}</div><small>Addresses stay hidden from each other (Bcc).</small>`:''):'<div class="empty">No one here with an email yet.</div>'+btn('Add many people','people','primary'))))+
+ return top('Email & text','Write once, choose people and press Send.',btn('Add many people','people'))+sendSwitch()+
+ grid(card('1. Your message',`<div class="form">${sel('mailgroup','Who is it for?','group',[['Pledged before','Pledged before'],['Donor','Donors'],['Prospect','New people'],['all','Everyone']],mail.group)}${sel('mailtpl','Start from','tpl',Object.entries(P.letters).map(([k,v])=>[k,v[0]]),mail.tpl)}<label>Subject<input id="mailsubject" data-mail="text" value="${esc(mail.subject)}" maxlength="200"></label><label>Message<textarea id="mailbody" data-mail="text" rows="11" maxlength="1500">${esc(mail.body)}</textarea></label><small>{name} becomes each person’s name.</small>${sel('mailapp','If you send by hand, use','app',[['gmail','Gmail'],['outlook','Outlook'],['app','My phone or computer’s mail app']],mail.app)}</div>`),
+ sendCard('email',list,mail.off,ready,list.map(p=>'<div class="line"><span class="grow">'+esc(p.name)+'</span><a class="write" href="'+esc(mailLink([p],greet(p.name)))+'" data-sent="'+esc(p.id)+'" target="_blank" rel="noreferrer">Write</a></div>').join('')+(chosen.length>1?'<div class="actions all"><a class="write" href="'+esc(mailLink(group,greet('friend')))+'" data-sent="'+esc(group.map(p=>p.id).join(' '))+'" target="_blank" rel="noreferrer">One email to '+(group.length===chosen.length?'all '+group.length:'the first '+group.length)+'</a>'+btn('Copy addresses','copyMail')+'</div>':'')))+
+ sentCard()+
  linkCard()+
  info('People marked “Do not email” are left out. Ask permission before adding someone to regular mailings, and stop when they ask.')+
  card('Automatic sending',`<p>${meta.mail?'On. Thank-you notes and pledge reminders can go out by themselves when you schedule them.':'Off. Thank-you notes and pledge reminders can go out by themselves once the house connects a sending account.'}</p>`,tag(meta.mail?'On':'Off'))
@@ -1393,11 +1519,12 @@ function settings(){
  return top('Setup',offline?'Offline preview. Changes disappear on reload. Use fictional data only.':'One organization per private instance.')+
  grid(card('Data sources',[
  ['QuickBooks',meta.qbo?'Connected':meta.auth?'Authorization needed':'Not configured',meta.auth&&!meta.qbo?btn('Connect','connect'): ''],
- ['Zeffy',meta.zeffy?'Configured':'Not configured',''],['Email',meta.mail?'Enabled':'Off','']
+ ['Zeffy',meta.zeffy?'Configured':'Not configured',''],['Automatic reminders',meta.mail?'On':'Off','']
  ].map(([k,v,a])=>`<div class="line"><b class="grow">${k}</b>${tag(v)}${a}</div>`).join('')+
  (meta.qbo||meta.zeffy?`<p>Last staged pull · ${esc(meta.syncAt||'Never')}</p><p>${esc(meta.syncError||'')}</p><div class="actions">${btn('Pull for review','sync')}${meta.staged?btn('Review import','review','primary'):''}</div>`:'')+
  info('Configure credentials on the server only. Preview mode cannot connect or send email.')),
  card('Ledger import',`<p>Replace the ledger with a complete CSV. Other records stay separate. Assign the correct fund to every entry.</p><br><div class="actions">${btn('CSV template','template')}<label>Choose CSV<input type="file" id="file" accept=".csv"></label></div>`+info('Use stable IDs, ISO dates and signed USD. Mark transfers and card settlements explicitly.')))+
+ card('Email and text sending',[['Email',meta.emailing,'email','Free for up to 100 emails a day with a Resend account and the house’s own web address.'],['Texts',meta.texting,'text',meta.textError||(meta.textService==='twilio'?'Sent through Twilio.':meta.textService==='phone'?'Sent from the house’s Android phone.':'Free from an Android phone kept in the office, or paid through Twilio.')]].map(([k,on,c,note])=>'<div class="line"><div class="grow"><b>'+k+'</b><br><small>'+esc(note)+'</small></div>'+tag(offline?'Demo':on?'On':'Not connected',on?'ok':'')+(on?btn('Send a test','trial','',c):'')+'</div>').join('')+info('The steps are in README.md under “Send from the app”. Keys stay on this computer and never go in the demo, a chat or an email.'))+
  grid(card('Private deployment',`<p>Prepare a separate installation for another organization. Download a configuration outline with no donor records, financial data or credentials.</p><br>${btn('Prepare deployment','deploy','primary')}`),
  card('Access & privacy',`<p>${offline?'No automatic connections or browser storage.':'Encrypted server records. Admins can edit. Finance viewers cannot see donors or funding.'}</p><p>Never store bank logins, payment card numbers or children’s private information.</p>`+(offline?btn('Reset sample','sample')+' '+btn('Clear sample','blank'):'')))+
  card('Recent activity',table(['Time (UTC)','Account','Event'],(meta.audit||[]).map(a=>[esc(a.at),esc(a.user),esc(a.event)])))
@@ -1439,8 +1566,8 @@ function exportLedger(){
  download('ledger.csv',[keys.join(',').replace(/div$/,'division'),...state.rows.map(r=>keys.map(k=>k==='amount'?(r.amount/100).toFixed(2):quote(k==='div'?r.div||'shared':r[k])).join(','))].join('\r\n'))
  },'Export CSV')
 }
-const actions={div:v=>{div=v;offset=0;draw()},numbers,people:addPeople,federal:()=>federal(true),keep,copyMail,giftMonth:m=>{month=m;filter='pending';offset=0;draw()},exportLedger,analyze,go:navigate,paper,award,contactLog,task,summaryText,calendar:calendarFile,close:()=>$('modal').close(),print:()=>window.print(),entry,limit,balances,person,gift,pledge,preview,grant,perk,intake,intakeDone,intakePerson,giveLink,copyText,textMode,detail,draft,questions,attendance,deploy,refresh,review,
- reset:()=>{scenario={};draw()},prev:()=>{offset-=40;draw()},next:()=>{offset+=40;draw()},blank:()=>resetDemo(false),sample:()=>resetDemo(true),
+const actions={div:v=>{div=v;offset=0;draw()},numbers,people:addPeople,federal:()=>federal(true),keep,copyMail,giftMonth:m=>{month=m;filter='';view={time:'month',state:'wait'};offset=0;draw()},exportLedger,analyze,go:navigate,paper,award,contactLog,task,summaryText,calendar:calendarFile,close:()=>$('modal').close(),print:()=>window.print(),entry,limit,balances,person,gift,pledge,preview,grant,perk,intake,intakeDone,intakePerson,sendNow,answer,trial,haltNow,giveLink,copyText,textMode,detail,draft,questions,attendance,deploy,refresh,review,
+ clearView:()=>{filter='';view={};offset=0;draw()},reset:()=>{scenario={};draw()},prev:()=>{offset-=40;draw()},next:()=>{offset+=40;draw()},blank:()=>resetDemo(false),sample:()=>resetDemo(true),
  template:()=>download('ledger-template.csv','id,date,name,category,kind,fund,amount,division\nEXAMPLE1,2026-12-01,Office supplies,Administration,expense,general,-25.99,shared\nEXAMPLE2,2026-12-02,Foundation deposit,Funding,income,restricted,200.00,girls\n'),
  connect:async()=>{location.href=(await api('connect',{})).url},
  sync:async()=>{toast('Pulling records for review…');await api('sync',{});await refresh();await review()}
@@ -1455,8 +1582,9 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',async e=>{
  let t=e.target;
  if(t.dataset?.mail){readMail();if(t.dataset.mail==='tpl')mail.tpl=t.value,Object.assign(mail,fromTemplate(t.value));if(t.dataset.mail==='group')mail.off=[];if(t.dataset.mail==='who')mail.off=t.checked?mail.off.filter(i=>i!==t.value):[...mail.off,t.value];draw();return}
- if(t.dataset?.sms){readText();if(t.dataset.sms==='tpl'){sms.tpl=t.value;sms.body=smsTemplate(t.value)}draw();return}
+ if(t.dataset?.sms){readText();if(t.dataset.sms==='tpl'){sms.tpl=t.value;sms.body=smsTemplate(t.value)}if(t.dataset.sms==='group')sms.off=[];if(t.dataset.sms==='who')sms.off=t.checked?sms.off.filter(i=>i!==t.value):[...sms.off,t.value];draw();return}
  if(t.id==='month'){month=t.value;filter='';offset=0;draw()}
+ if(t.dataset?.view){view[t.dataset.view]=t.value;offset=0;draw();return}
  if(t.id==='kind'){kind=t.value;draw()}
  if(t.id==='file'&&t.files[0])try{
  let rows=F.csv(await t.files[0].text()),s=F.stats(rows);
@@ -1467,8 +1595,8 @@ document.addEventListener('input',e=>{if(e.target.id==='search'){filter=e.target
 async function start(){
  if(offline)state=P.initial(true);
  else{
-  if(location.hash.startsWith('#key=')){let key=location.hash.slice(5);history.replaceState(null,'','/');await api('login',{key})}
-  unpack(await api('state'));month=[...state.rows,...state.gifts].map(r=>r.date.slice(0,7)).sort().at(-1)||now().slice(0,7)
+  if(location.hash.startsWith('#key=')){let key=location.hash.slice(5);window.history.replaceState(null,'','/');await api('login',{key})}
+  unpack(await api('state'));watch();month=[...state.rows,...state.gifts].map(r=>r.date.slice(0,7)).sort().at(-1)||now().slice(0,7)
  }
  draw()
 }
